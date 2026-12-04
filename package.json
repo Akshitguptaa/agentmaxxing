@@ -1,6 +1,6 @@
 {
   "name": "agentmaxxing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI and Copilot CLI logs on your machine. Nothing is uploaded.",
   "author": "Akshit Gupta (https://x.com/SudoIgis)",
   "repository": {
