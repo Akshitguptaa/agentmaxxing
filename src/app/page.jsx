@@ -85,7 +85,7 @@ export default function Page() {
     setError('');
     const files = all.filter((f) => parserFor(f.path));
     if (!files.length) {
-      setError('No agent logs found in that folder. Try ~/.claude, ~/.codex, ~/.gemini or ~/.copilot.');
+      setError('No agent logs found in that folder. Try ~/.claude, ~/.codex, ~/.gemini, ~/.copilot or ~/.cursor.');
       return;
     }
     setProgress({ files: files.length, done: 0 });

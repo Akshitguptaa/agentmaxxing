@@ -1,4 +1,4 @@
-const AGENTS = ['Claude Code', 'Codex CLI', 'Gemini CLI', 'Copilot CLI', 'Cursor · soon', 'Cline · soon', 'OpenCode · soon', 'Aider · soon', 'Roo Code · soon', 'Amp · soon'];
+const AGENTS = ['Claude Code', 'Codex CLI', 'Gemini CLI', 'Copilot CLI', 'Cursor', 'Cline · soon', 'OpenCode · soon', 'Aider · soon', 'Roo Code · soon', 'Amp · soon'];
 
 // A band of supported agents that scrolls sideways. Pure CSS; it stops for
 // people who ask their system for reduced motion.

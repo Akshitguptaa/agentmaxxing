@@ -45,7 +45,7 @@ export default function DropZone({ onFiles, error }) {
           <b>Choose a folder</b> or drag it in
         </span>
         <span className="drop-paths">
-          <code>~/.claude</code> <code>~/.config/claude</code> <code>~/.codex</code> <code>~/.gemini</code> <code>~/.copilot</code>
+          <code>~/.claude</code> <code>~/.config/claude</code> <code>~/.codex</code> <code>~/.gemini</code> <code>~/.copilot</code> <code>~/.cursor</code>
         </span>
       </label>
       {error && (

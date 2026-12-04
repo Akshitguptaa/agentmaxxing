@@ -23,7 +23,7 @@ Commands:
   logout                 forget your saved GitHub login
 
 Options:
-  --only claude,codex    only these agents (claude, codex, gemini, copilot)
+  --only claude,codex    only these agents (claude, codex, gemini, copilot, cursor)
   --year 2026|all        which year to count (default: this year)
   --json                 print the stats as JSON and exit (no browser)
   --no-open              start the page but don't open a browser
@@ -32,7 +32,8 @@ Options:
 
   -y, --yes              don't ask before sharing or publishing
 
-Reads logs from ~/.claude (or ~/.config/claude), ~/.codex, ~/.gemini and ~/.copilot.
+Reads logs from ~/.claude (or ~/.config/claude), ~/.codex, ~/.gemini, ~/.copilot,
+~/.cursor and the Cursor app's chat database.
 Nothing is uploaded unless you run share or publish, which send only the
 numbers on your cards. Prompts, code and file names never leave your computer.`;
 
@@ -107,10 +108,12 @@ if (opts.command === 'unpublish') {
 
 say('\n  agentmaxxing · reading your agent logs on this machine\n');
 
+const notes = [];
 const stats = await scan({
   only: opts.only,
   year: opts.year,
-  onProgress: (p, n) => tty && process.stderr.write(`\r  ${p.name.padEnd(12)} ${n} files`),
+  onProgress: (p, n) => tty && process.stderr.write(`\r  ${p.name.padEnd(12)} ${n.toLocaleString('en-US')} ${p.unit || 'files'}`),
+  onNote: (s) => notes.push(s),
 });
 if (tty) process.stderr.write('\r' + ' '.repeat(40) + '\r');
 
@@ -119,9 +122,10 @@ if (opts.json) {
   process.exit(0);
 }
 
-for (const [id, n] of Object.entries(stats.files)) say(`  ${AGENTS[id].padEnd(12)} ${n} files${id === 'copilot' ? ' (experimental)' : ''}`);
+for (const [id, n] of Object.entries(stats.files)) say(`  ${AGENTS[id].padEnd(12)} ${id === 'cursor' ? 'found' : n + ' files'}${id === 'copilot' || id === 'cursor' ? ' (experimental)' : ''}`);
+for (const n of notes) say(`  Note: ${n}`);
 if (!Object.keys(stats.files).length) {
-  say('  No agent logs found in ~/.claude, ~/.config/claude, ~/.codex, ~/.gemini or ~/.copilot.\n');
+  say('  No agent logs found in ~/.claude, ~/.config/claude, ~/.codex, ~/.gemini, ~/.copilot, ~/.cursor or the Cursor app.\n');
   process.exit(1);
 }
 say(`\n  ${Math.round(stats.hours)} hrs · ${stats.sessions} sessions · you're a ${stats.type.name}\n`);

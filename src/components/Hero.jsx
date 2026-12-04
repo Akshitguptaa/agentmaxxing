@@ -30,7 +30,7 @@ export default function Hero() {
             <span className="hl">agentmaxxed.</span>
           </h1>
           <p className="lede">
-            Every hour you spent with Claude Code, Codex, Gemini CLI and Copilot CLI, turned into six cards worth posting. Read
+            Every hour you spent with Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor, turned into six cards worth posting. Read
             from the logs already on your laptop. Nothing is uploaded unless you choose to share.
           </p>
           <div className="cta">

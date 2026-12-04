@@ -31,7 +31,8 @@ Please don't open a public issue. Use GitHub's private vulnerability reporting (
 - Anything running as you on your own machine can read your agent logs directly; agentmaxxing can't protect against that.
 - Share links and published profiles contain your numbers (hours, tokens, type). Anyone with the link can read them.
 - Leaderboard stats are self-reported. The checks stop mistakes and lazy cheating, not someone who edits the CLI. Report a fake entry and it can be blocked.
-- Parsers for Codex, Gemini CLI and Copilot CLI are built from documented formats and haven't been checked against every version.
+- Parsers for Codex, Gemini CLI, Copilot CLI and Cursor are built from documented formats and haven't been checked against every version.
+- Cursor's chat database is opened read-only through Node's built-in SQLite, so no extra code is installed for it. A test checks the file is unchanged after reading.
 
 ## Before publishing to npm
 

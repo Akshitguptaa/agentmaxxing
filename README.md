@@ -2,7 +2,7 @@
 
 **Your 2026 with AI coding agents, as six cards worth posting.**
 
-Claude Code, Codex CLI, Gemini CLI and Copilot CLI already keep logs on your laptop. agentmaxxing reads them on your machine and turns them into share cards sized for X: hours, tokens, tool calls, your maxxer type, your confessions ("fix it" ×412), and a heatmap of your year.
+Claude Code, Codex CLI, Gemini CLI, Copilot CLI and Cursor already keep logs on your laptop. agentmaxxing reads them on your machine and turns them into share cards sized for X: hours, tokens, tool calls, your maxxer type, your confessions ("fix it" ×412), and a heatmap of your year.
 
 Nothing is uploaded unless you run `share` or `publish`. No account needed, and no analytics.
 
@@ -50,8 +50,11 @@ On the cards page, tick up to four cards and press **Post on X**. On a phone the
 | Codex CLI | `~/.codex/sessions` (or `$CODEX_HOME/sessions`) | Built from the documented rollout format; needs a check against a fresh install |
 | Gemini CLI | `~/.gemini/tmp/*/chats` | Built from the saved-chat format; needs a check against a fresh install |
 | Copilot CLI | `~/.copilot/session-state` (or under `$XDG_CONFIG_HOME/.copilot`) | Experimental: the format is not confirmed |
+| Cursor | The app's chat database (`state.vscdb` in Cursor's `User/globalStorage` folder) and agent transcripts in `~/.cursor/projects/*/agent-transcripts` | Experimental: built from a published description of the format, not yet checked against a real install. Reading the app's database needs Node 22.13 or newer; on older Node only the transcripts are read |
 
-Next up: Cursor, Cline / Roo Code, OpenCode, Aider.
+Cursor's database is opened read-only. Recent Cursor versions often record no token counts, so Cursor's tokens and cost can be low. Transcripts only stamp each prompt with its minute, so Cursor hours from transcripts alone are an estimate. Folder drops on the site read Cursor transcripts but not the app's database.
+
+Next up: Cline / Roo Code, OpenCode, Aider.
 
 ## macOS
 
@@ -89,7 +92,7 @@ npx agentmaxxing [command] [options]
 
   commands: share, publish, unpublish, logout (see above)
 
-  --only claude,codex    only these agents (claude, codex, gemini, copilot)
+  --only claude,codex    only these agents (claude, codex, gemini, copilot, cursor)
   --year 2026|all        which year to count (default: this year)
   --json                 print the stats as JSON and exit (no browser)
   --no-open              start the page but don't open a browser
@@ -106,7 +109,7 @@ Agent logs hold prompts, code and sometimes secrets, so the design keeps them on
 - **Making your cards needs no network.** The page's Content Security Policy allows requests to its own site only, which it uses just for the leaderboard and shared profiles.
 - **The CLI's page listens on 127.0.0.1 only.**
 - **Share links put the numbers after the `#`.** Browsers never send that part of a URL to a server. A friend's link is treated as untrusted input and rebuilt field by field before it is drawn.
-- `test/parsers.test.js` plants fake keys, paths and repo names in sample logs and fails if any of them reach the stats or a share link.
+- `test/parsers.test.js` and `test/cursor.test.js` plant fake keys, paths and repo names in sample logs and fail if any of them reach the stats or a share link.
 
 See [SECURITY.md](SECURITY.md) for the full list of defences and how to report a problem.
 
