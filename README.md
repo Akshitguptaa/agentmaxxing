@@ -36,7 +36,7 @@ Next up: Cursor, Cline / Roo Code, OpenCode, Aider.
 
 ## macOS
 
-Works on macOS with Node 18 or newer, on Apple Silicon and Intel.
+Works on macOS with Node 20 or newer, on Apple Silicon and Intel.
 
 - **Install Node** with `brew install node`, or the installer from nodejs.org. Then run `npx agentmaxxing` in Terminal.
 - **The page opens in your default browser** (Safari, Chrome, Arc...) via `open`.
@@ -47,7 +47,7 @@ CI runs the tests on `macos-latest` and runs the real CLI end to end there with 
 
 ## Linux
 
-Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu, Arch and macOS (`scripts/smoke.sh`).
+Works on any Linux with Node 20 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu, Arch and macOS (`scripts/smoke.sh`).
 
 - **Arch.** `sudo pacman -S nodejs npm`, then `npx agentmaxxing`. Install `xdg-utils` if you want the page to open by itself.
 
@@ -97,7 +97,7 @@ See [SECURITY.md](SECURITY.md) for the full list of defences and how to report a
 
 ## Development
 
-Needs Node 20.9 or newer to build (the published CLI runs on Node 18+).
+Needs Node 20.9 or newer to build (the published CLI runs on Node 20+).
 
 ```sh
 npm install

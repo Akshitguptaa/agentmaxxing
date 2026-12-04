@@ -56,6 +56,10 @@ function fail(msg) {
   process.exit(1);
 }
 
+if (Number(process.versions.node.split('.')[0]) < 20) {
+  fail(`needs Node 20 or newer, and this is Node ${process.versions.node}. Get it from https://nodejs.org`);
+}
+
 const opts = args(process.argv.slice(2));
 if (opts.help) {
   console.log(HELP);

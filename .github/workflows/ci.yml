@@ -29,6 +29,25 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
 
+  # The oldest and newest Node versions the package supports (engines: >=20).
+  node-versions:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
   # Audit, build, and run the real CLI on Linux.
   build:
     runs-on: ubuntu-latest
@@ -54,6 +73,16 @@ jobs:
           test -z "$(find out -name '*.map')"
       - name: CLI runs on Linux (shebang, XDG logs, 127.0.0.1 server, headless)
         run: ./scripts/smoke.sh
+      - name: The npm package installs and runs (what `npx agentmaxxing` gets)
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/agentmaxxing-*.tgz
+          npx agentmaxxing --help | grep -q "Usage: npx agentmaxxing"
+          test -f node_modules/agentmaxxing/out/index.html
+          test -f node_modules/agentmaxxing/out/security-headers.json
+          if find node_modules/agentmaxxing -name "*.map" -o -name "*.test.js" | grep -q .; then echo "dev files in package" >&2; exit 1; fi
       - name: Cloudflare deploy config is valid (dry run, no account needed)
         run: npx --yes wrangler@4.171.0 deploy --dry-run
 
