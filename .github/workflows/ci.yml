@@ -56,8 +56,7 @@ jobs:
           test -x bin/agentmaxxing.js
           home="$(mktemp -d)"
           mkdir -p "$home/.config/claude/projects/p"
-          printf '%s
-' '{"type":"assistant","sessionId":"s1","timestamp":"2026-06-10T12:00:00Z","message":{"id":"m1","model":"claude-opus-5-5","content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":5,"output_tokens":9}}}' > "$home/.config/claude/projects/p/a.jsonl"
+          printf '%s\n' '{"type":"assistant","sessionId":"s1","timestamp":"2026-06-10T12:00:00Z","message":{"id":"m1","model":"claude-opus-5-5","content":[{"type":"text","text":"ok"}],"usage":{"input_tokens":5,"output_tokens":9}}}' > "$home/.config/claude/projects/p/a.jsonl"
           HOME="$home" ./bin/agentmaxxing.js --year 2026 --json > stats.json
           node -e 'const s=require("./stats.json"); if (s.files.claude !== 1) process.exit(1)'
           HOME="$home" ./bin/agentmaxxing.js --year 2026 --port 4321 > cli.log 2>&1 &
