@@ -128,7 +128,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
         <p className="eyebrow">Nothing yet</p>
         <h1>No agent activity found for {String(stats.year)}.</h1>
         <p className="lede">
-          Try <code>npx agentmaxxing --year all</code>, or drop a different folder.
+          Drop a different folder, or try last year with <code>npx agentmaxxing --year {String((Number(stats.year) || new Date().getFullYear()) - 1)}</code>.
         </p>
       </section>
     );
@@ -229,16 +229,16 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
           <div className="next-steps">
             <div>
               <b>Want a short link, or a spot on the leaderboard?</b>
-              <p>The link above only works because it carries your numbers. For agentmaxxing.in/u/yourname, run one of these in your terminal:</p>
+              <p>The link above only works because it carries your numbers. For agentmaxxing.in/u/yourname, log in with GitHub from your terminal:</p>
             </div>
-            <code>npx agentmaxxing share</code>
+            <code>npx agentmaxxing</code>
             <code>npx agentmaxxing publish</code>
           </div>
         ) : (
           <div className="next-steps">
             <div>
               <b>How agentmaxxed are you?</b>
-              <p>Make your own cards from the logs on your laptop. Nothing is uploaded unless you choose to share.</p>
+              <p>Make your own from the logs on your laptop. Prompts and code never leave it.</p>
             </div>
             <code>npx agentmaxxing</code>
             {onMakeYours ? (

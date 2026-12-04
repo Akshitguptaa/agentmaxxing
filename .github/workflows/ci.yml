@@ -71,7 +71,7 @@ jobs:
           # (a bare `! grep` line is ignored by bash -e, so fail explicitly)
           if grep -q "unsafe-inline\|unsafe-eval" out/_headers; then echo "CSP allows unsafe code" >&2; exit 1; fi
           test -z "$(find out -name '*.map')"
-      - name: CLI runs on Linux (shebang, XDG logs, 127.0.0.1 server, headless)
+      - name: CLI runs on Linux (shebang, XDG logs, asks before uploading, headless)
         run: ./scripts/smoke.sh
       - name: The npm package installs and runs (what `npx agentmaxxing` gets)
         run: |
@@ -80,8 +80,8 @@ jobs:
           npm init -y > /dev/null
           npm install --no-audit --no-fund "$RUNNER_TEMP"/agentmaxxing-*.tgz
           npx agentmaxxing --help | grep -q "Usage: npx agentmaxxing"
-          test -f node_modules/agentmaxxing/out/index.html
-          test -f node_modules/agentmaxxing/out/security-headers.json
+          if [ -e node_modules/agentmaxxing/out ]; then echo "the website is in the package" >&2; exit 1; fi
+          npx agentmaxxing --json --year 2026 > /dev/null
           if find node_modules/agentmaxxing -name "*.map" -o -name "*.test.js" | grep -q .; then echo "dev files in package" >&2; exit 1; fi
       - name: Cloudflare deploy config is valid (dry run, no account needed)
         run: npx --yes wrangler@4.171.0 deploy --dry-run
@@ -116,6 +116,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build
       - run: /bin/bash --version | head -1
       - run: /bin/bash ./scripts/smoke.sh

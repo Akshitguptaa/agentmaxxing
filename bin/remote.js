@@ -1,11 +1,13 @@
-// The commands that talk to agentmaxxing.in: publish, share, unpublish.
-// Everything else in the CLI stays on your machine.
+// The commands that talk to agentmaxxing.in: your page, the leaderboard,
+// unpublish. Only the numbers on your cards are ever sent.
 
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { big } from '../lib/cards.js';
 import { checkPublishable } from '../lib/publish.js';
 import { encode } from '../lib/share.js';
-import { configured, deviceLogin, forgetToken, saveToken, savedToken } from './github.js';
+import { authFile, configured, deviceLogin, forgetToken, saveToken, savedToken } from './github.js';
 
 export const API = (process.env.AGENTMAXXING_API || 'https://agentmaxxing.in').replace(/\/$/, '');
 
@@ -18,6 +20,23 @@ export function publicSummary(s) {
     `    your ${s.year} heatmap, streaks, and how often you typed "fix it", "sorry", "please", "thanks"`,
     '    Never sent: prompts, code, file names, folder paths, repo names.',
   ].join('\n');
+}
+
+// Your yes to uploading, remembered next to the saved login so you're asked
+// once: { share: true } for your page, { publish: true } for the leaderboard.
+export const consentFile = (file = authFile()) => join(dirname(file), 'consent.json');
+async function readConsent() {
+  try {
+    const all = JSON.parse(await readFile(consentFile(), 'utf8'));
+    return all && typeof all === 'object' ? all : {};
+  } catch {
+    return {};
+  }
+}
+async function remember(kind) {
+  const all = await readConsent();
+  await mkdir(dirname(consentFile()), { recursive: true, mode: 0o700 });
+  await writeFile(consentFile(), JSON.stringify({ ...all, [kind]: true }) + '\n', { mode: 0o600 });
 }
 
 async function confirm(question, { yes, say }) {
@@ -37,7 +56,7 @@ async function confirm(question, { yes, say }) {
 async function login({ say, openBrowser }) {
   const saved = await savedToken();
   if (saved) return saved;
-  say('\n  Log in with GitHub. It only shows your username on agentmaxxing.in.');
+  say('\n  Log in with GitHub. agentmaxxing.in only sees your username.');
   const token = await deviceLogin({
     show: async ({ code, url }) => {
       say(`\n  1. Open ${url}`);
@@ -77,37 +96,58 @@ async function withLogin(ctx, send) {
   return r;
 }
 
+// listed: false is your own page (the default run), true adds the leaderboard.
 export async function publishOrShare(stats, { listed, yes, say, fail, openBrowser }) {
-  if (!configured()) fail('the leaderboard is not switched on in this version yet.');
+  if (!configured()) fail('logging in is not switched on in this version yet.');
   const raw = JSON.parse(new TextDecoder().decode(Buffer.from(encode(stats), 'base64url')));
   const checked = checkPublishable(raw);
-  if (checked.error) fail(`can't publish these stats: ${checked.error}.`);
+  if (checked.error) fail(`can't upload these stats: ${checked.error}.`);
 
-  say(listed ? '\n  This puts you on the public leaderboard, under your GitHub username.' : '\n  This makes a public link to your cards, under your GitHub username.');
-  say('  Anyone with the link can see:\n');
-  say(publicSummary(checked.stats));
-  if (!(await confirm(`\n  ${listed ? 'Publish' : 'Share'}? [y/N] `, { yes, say }))) return say('  Nothing was sent.\n');
+  const kind = listed ? 'publish' : 'share';
+  if ((await readConsent())[kind] === true) {
+    say(listed ? '  Updating your leaderboard entry (numbers only)...' : '  Uploading the numbers on your cards (never prompts or code)...');
+  } else {
+    say(listed ? '\n  This puts you on the public leaderboard, under your GitHub username.' : '\n  Your cards go on agentmaxxing.in/u/<your GitHub username>, a link only you share.');
+    say('  Anyone with the link can see:\n');
+    say(publicSummary(checked.stats));
+    if (!(await confirm(`\n  ${listed ? 'Publish' : 'Upload these numbers'}? You'll only be asked once. [y/N] `, { yes, say }))) {
+      say('  Nothing was sent.');
+      if (!listed) say('  To see your cards without uploading anything, drop your logs folder on https://agentmaxxing.in');
+      say('');
+      return false;
+    }
+    await remember(kind);
+  }
 
   const r = await withLogin({ say, openBrowser }, (t) => call('POST', '/api/entry', t, { stats: raw, listed }));
+  // Run twice in a row: the page from a moment ago is already up to date.
+  if (r.status === 429 && r.data.url && (!listed || r.data.listed)) {
+    say(`\n  Your page was updated under a minute ago: ${r.data.url}\n`);
+    openBrowser(r.data.url);
+    return true;
+  }
   if (r.status !== 200) fail(r.data.error || `agentmaxxing.in answered ${r.status}`);
 
   say(`\n  Done, @${r.data.login}.`);
   if (r.data.rank) say(`  You're #${r.data.rank} on the ${stats.year} leaderboard by hours: ${API}/leaderboard`);
   say(`  Your cards: ${r.data.url}`);
+  if (!r.data.listed) say('  Join the leaderboard: npx agentmaxxing publish');
   say(`  Take it down any time: npx agentmaxxing unpublish\n`);
   openBrowser(r.data.url);
+  return true;
 }
 
 export async function unpublish({ yes, say, fail, openBrowser }) {
-  if (!configured()) fail('the leaderboard is not switched on in this version yet.');
-  if (!(await confirm('\n  Remove your profile and leaderboard entry from agentmaxxing.in? [y/N] ', { yes, say }))) return say('  Nothing was changed.\n');
+  if (!configured()) fail('logging in is not switched on in this version yet.');
+  if (!(await confirm('\n  Remove your page and leaderboard entry from agentmaxxing.in? [y/N] ', { yes, say }))) return say('  Nothing was changed.\n');
   const r = await withLogin({ say, openBrowser }, (t) => call('DELETE', '/api/entry', t));
   if (r.status !== 200) fail(r.data.error || `agentmaxxing.in answered ${r.status}`);
-  say('  Removed. Your link and leaderboard entry are gone.\n');
+  say('  Removed. Your page and leaderboard entry are gone.\n');
 }
 
 export async function logout({ say }) {
   await forgetToken();
+  await rm(consentFile(), { force: true });
   say('  Logged out. Your saved GitHub login was deleted from this computer.');
   say('  To revoke it on GitHub too: https://github.com/settings/applications\n');
 }

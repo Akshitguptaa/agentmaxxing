@@ -1,7 +1,7 @@
 {
   "name": "agentmaxxing",
   "version": "0.2.0",
-  "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor logs on your machine. Nothing is uploaded unless you share.",
+  "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor logs on your machine and uploads only the numbers on your cards. Prompts and code never leave your computer.",
   "author": "Akshit Gupta (https://x.com/SudoIgis)",
   "repository": {
     "type": "git",
@@ -16,15 +16,14 @@
   },
   "files": [
     "bin",
-    "lib",
-    "out"
+    "lib"
   ],
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/postbuild.mjs",
     "start": "node bin/agentmaxxing.js",
     "test": "node --test",
-    "prepublishOnly": "npm test && npm run build"
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=20"

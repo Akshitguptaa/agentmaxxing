@@ -31,7 +31,7 @@ export default function Hero() {
           </h1>
           <p className="lede">
             Every hour you spent with Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor, turned into six cards worth posting. Read
-            from the logs already on your laptop. Nothing is uploaded unless you choose to share.
+            from the logs already on your laptop. Prompts and code never leave it: only the numbers on your cards do.
           </p>
           <div className="cta">
             <button type="button" className="cmd" onClick={copyCmd} aria-label="Copy the command npx agentmaxxing">
@@ -46,9 +46,9 @@ export default function Hero() {
             </a>
           </div>
           <ul className="trust">
-            <li>No upload unless you share</li>
-            <li>No account needed</li>
-            <li>Works offline</li>
+            <li>Prompts and code stay on your laptop</li>
+            <li>Log in with GitHub</li>
+            <li>No analytics</li>
             <li>macOS · Windows · Linux</li>
             <li>Open source</li>
           </ul>

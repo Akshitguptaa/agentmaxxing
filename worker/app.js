@@ -86,7 +86,7 @@ export async function handle(request, deps) {
       const now = deps.now ? deps.now() : Date.now();
       const prev = await deps.store.byId(who.id);
       if (prev && now - prev.updatedAt < MIN_SECONDS_BETWEEN_PUBLISHES * 1000) {
-        return json(429, { error: `wait ${MIN_SECONDS_BETWEEN_PUBLISHES} seconds between publishes` });
+        return json(429, { error: `wait ${MIN_SECONDS_BETWEEN_PUBLISHES} seconds between publishes`, login: prev.login, listed: !!prev.listed, url: profileUrl(SITE, prev.login) });
       }
       // `share` never takes you off the board; only unpublish does.
       const listed = body.listed === true || !!(prev && prev.listed);

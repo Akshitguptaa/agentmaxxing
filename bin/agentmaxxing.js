@@ -1,14 +1,12 @@
 #!/usr/bin/env node
-// npx agentmaxxing: read local agent logs, show the cards in your browser.
-// Everything stays on this machine: the server listens on 127.0.0.1 only.
+// npx agentmaxxing: read your agent logs on this machine, upload only the
+// numbers on your cards (after you say yes once), and open your page on
+// agentmaxxing.in. Prompts, code and file names never leave your computer.
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { AGENTS } from '../lib/stats.js';
 import { browserCommand } from './open.js';
 import { scan } from './scan.js';
-import { createApp, loadHeaders } from './serve.js';
 import { logout, publishOrShare, unpublish } from './remote.js';
 
 const HELP = `agentmaxxing: your year with AI coding agents, as cards worth posting
@@ -16,31 +14,30 @@ const HELP = `agentmaxxing: your year with AI coding agents, as cards worth post
 Usage: npx agentmaxxing [command] [options]
 
 Commands:
-  (none)                 read your logs and open your cards in the browser
-  share                  get a public link to your cards (log in with GitHub)
-  publish                join the public leaderboard, and get the link too
-  unpublish              take your link and leaderboard entry down
+  (none)                 read your logs, log in with GitHub, and open your
+                         cards at agentmaxxing.in/u/<you> (not on the board)
+  publish                the same, plus a spot on the public leaderboard
+  unpublish              take your page and leaderboard entry down
   logout                 forget your saved GitHub login
 
 Options:
   --only claude,codex    only these agents (claude, codex, gemini, copilot, cursor)
   --year 2026|all        which year to count (default: this year)
-  --json                 print the stats as JSON and exit (no browser)
-  --no-open              start the page but don't open a browser
-  --port 4321            port for the local page (default: any free port)
+  --json                 print the stats as JSON and exit (uploads nothing)
+  --no-open              don't open a browser, just print the link
+  -y, --yes              don't ask before uploading
   -h, --help             show this help
-
-  -y, --yes              don't ask before sharing or publishing
 
 Reads logs from ~/.claude (or ~/.config/claude), ~/.codex, ~/.gemini, ~/.copilot,
 ~/.cursor and the Cursor app's chat database.
-Nothing is uploaded unless you run share or publish, which send only the
-numbers on your cards. Prompts, code and file names never leave your computer.`;
+Only the numbers on your cards are uploaded, and you're asked once first.
+Prompts, code and file names never leave your computer. To see your cards
+without uploading anything, drop your logs folder on https://agentmaxxing.in`;
 
 const COMMANDS = ['share', 'publish', 'unpublish', 'logout'];
 
 function args(argv) {
-  const o = { year: new Date().getFullYear(), open: true, port: 0 };
+  const o = { year: new Date().getFullYear(), open: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {
@@ -58,12 +55,9 @@ function args(argv) {
       const v = val();
       o.year = v === 'all' ? 'all' : Number(v);
       if (o.year !== 'all' && !(o.year > 2000 && o.year < 3000)) fail('--year must be a year like 2026, or all');
-    } else if (a.startsWith('--port')) {
-      o.port = Number(val());
-      if (!Number.isInteger(o.port) || o.port < 0 || o.port > 65535) fail('--port must be 0-65535');
-    }
-    else fail(`unknown option ${a} (try --help)`);
+    } else fail(`unknown option ${a} (try --help)`);
   }
+  if (o.year === 'all' && !o.json) fail('--year all only works with --json: your page shows one year');
   if (o.only) for (const id of o.only) if (!AGENTS[id]) fail(`unknown agent "${id}": use ${Object.keys(AGENTS).join(', ')}`);
   return o;
 }
@@ -76,7 +70,7 @@ function fail(msg) {
 // Network commands: turn errors into one readable line.
 async function run(fn) {
   try {
-    await fn();
+    return await fn();
   } catch (e) {
     const offline = e && (e.cause?.code === 'ENOTFOUND' || e.cause?.code === 'ECONNREFUSED' || e.cause?.code === 'ETIMEDOUT');
     fail(offline ? "couldn't reach agentmaxxing.in or github.com. Check your connection." : (e && e.message) || String(e));
@@ -131,40 +125,15 @@ if (!Object.keys(stats.files).length) {
 }
 say(`\n  ${Math.round(stats.hours)} hrs · ${stats.sessions} sessions · you're a ${stats.type.name}\n`);
 
-if (opts.command === 'share' || opts.command === 'publish') {
-  await run(() => publishOrShare(stats, { ...ctx, listed: opts.command === 'publish' }));
-  process.exit(0);
-}
-
-// ---- local page --------------------------------------------------------------
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'out');
-if (!existsSync(join(OUT, 'index.html'))) {
-  fail('the web page is not built. Run "npm run build" first (published packages include it).');
-}
-const server = createApp({ root: OUT, stats, headers: await loadHeaders(OUT) });
-
-server.listen(opts.port, '127.0.0.1', () => {
-  const { port } = server.address();
-  server.setPort(port);
-  const url = `http://127.0.0.1:${port}/`;
-  say(`  Your cards: ${url}`);
-  say('  That link only works on this computer. To share yours:');
-  say('    npx agentmaxxing share      a public link to your cards');
-  say('    npx agentmaxxing publish    the same, plus the leaderboard');
-  say('  Press Ctrl+C to stop.\n');
-  if (opts.open) openBrowser(url);
-});
-server.on('error', (e) => fail(e.code === 'EADDRINUSE' ? `port ${opts.port} is in use` : e.message));
+// share is the old name of the default run, kept so old instructions work.
+const sent = await run(() => publishOrShare(stats, { ...ctx, listed: opts.command === 'publish' }));
+process.exit(sent ? 0 : 1);
 
 function openBrowser(url) {
   const plan = browserCommand(url, process.platform, process.env, isWsl());
   if (!plan) {
     // A Linux box with no screen, usually reached over SSH.
-    const { port } = new URL(url);
-    say(`  No display found. From your own computer run:
-    ssh -N -L ${port}:127.0.0.1:${port} <this-server>
-  then open ${url}
-`);
+    say(`  No display found. Open ${url} on any device.\n`);
     return;
   }
   const [cmd, argv] = plan;

@@ -26,7 +26,6 @@ const CARDS = [
   ['06', 'You vs. a friend', 'Open a friend’s link and get a head-to-head card.'],
 ];
 
-const isLocal = () => ['127.0.0.1', 'localhost'].includes(window.location.hostname);
 const profileLogin = () => {
   const m = /^\/u\/([^/]+)\/?$/.exec(window.location.pathname);
   return m && LOGIN_RE.test(m[1]) ? m[1] : m ? '' : null;
@@ -42,14 +41,6 @@ export default function Page() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Stats from the CLI, only when the page is served by `npx agentmaxxing`.
-    if (isLocal()) {
-      fetch('/stats.json', { cache: 'no-store', credentials: 'omit' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((s) => s && setStats(s))
-        .catch(() => {});
-    }
-
     // agentmaxxing.in/u/<login>: a published profile.
     const login = profileLogin();
     if (login !== null) {
@@ -178,14 +169,14 @@ export default function Page() {
                 <h2>One command. Ten seconds.</h2>
                 <ol className="steps">
                   <li>
-                    <b>Run it.</b> <code>npx agentmaxxing</code> finds the logs your agents already keep in your home folder.
+                    <b>Run it.</b> <code>npx agentmaxxing</code> finds the logs your agents already keep in your home folder, and counts them right there.
                   </li>
                   <li>
-                    <b>It counts.</b> Hours, tokens, tool calls, streaks. Prompts are read once for a few phrases, then thrown away.
+                    <b>Log in with GitHub.</b> Only the numbers on your cards go up. Prompts and code never leave your computer.
                   </li>
                   <li>
-                    <b>You post.</b> Your cards open on <code>127.0.0.1</code>. Post them on X, or run{' '}
-                    <code>npx agentmaxxing publish</code> for a link and a spot on the leaderboard.
+                    <b>You post.</b> Your cards open at agentmaxxing.in/u/you. Post them on X, or run{' '}
+                    <code>npx agentmaxxing publish</code> for a spot on the leaderboard too.
                   </li>
                 </ol>
               </div>

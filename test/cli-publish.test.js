@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -61,7 +61,62 @@ function envFor(home, site) {
   };
 }
 
-test('publish, share and unpublish against a local copy of the site', async () => {
+// The CLI's output, whether it exits 0 or not.
+const cli = (args, env) =>
+  run(process.execPath, [CLI, ...args], { env }).then(
+    (r) => ({ ...r, code: 0 }),
+    (e) => ({ stdout: e.stdout, stderr: e.stderr, code: e.code }),
+  );
+
+test('the default run uploads only after a yes, and remembers it', async () => {
+  const site = await fakeSite();
+  const home = await fakeHome();
+  try {
+    const env = envFor(home, site);
+    await saveToken('tok-local-test-1', authFile(env, home));
+
+    // No terminal to ask in and no --yes: nothing is sent.
+    let r = await cli(['--no-open'], env);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /Anyone with the link can see/);
+    assert.match(r.stderr, /Nothing was sent/);
+    assert.match(r.stderr, /drop your logs folder on https:\/\/agentmaxxing\.in/);
+    assert.equal(site.store.rows.size, 0);
+
+    r = await cli(['--yes', '--no-open'], env);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stderr, /Your cards: https:\/\/agentmaxxing\.in\/u\/tester/);
+    assert.match(r.stderr, /Join the leaderboard: npx agentmaxxing publish/);
+    assert.doesNotMatch(r.stderr, /127\.0\.0\.1/);
+    assert.equal(site.store.rows.get(42).listed, false, 'your page, not the leaderboard');
+
+    // Asked once: the next run goes straight through.
+    r = await cli(['--no-open'], env);
+    assert.equal(r.code, 0, r.stderr);
+    assert.doesNotMatch(r.stderr, /Anyone with the link/);
+    assert.match(r.stderr, /Uploading the numbers on your cards/);
+    assert.match(r.stderr, /updated under a minute ago: https:\/\/agentmaxxing\.in\/u\/tester/, 'a quick re-run just opens the page');
+
+    // A yes to your page is not a yes to the leaderboard.
+    r = await cli(['publish', '--no-open'], env);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /public leaderboard/);
+    assert.equal(site.store.rows.get(42).listed, false);
+
+    // logout forgets the yes too.
+    await cli(['logout'], env);
+    assert.deepEqual(await readdir(join(env.APPDATA, 'agentmaxxing')).catch(() => []), []);
+
+    r = await cli(['--year', 'all'], env);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /--year all only works with --json/);
+  } finally {
+    site.close();
+    await rm(home, { recursive: true, force: true });
+  }
+});
+
+test('publish and unpublish against a local copy of the site', async () => {
   const site = await fakeSite();
   const home = await fakeHome();
   try {

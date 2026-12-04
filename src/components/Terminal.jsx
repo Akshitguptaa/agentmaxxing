@@ -9,7 +9,9 @@ const LINES = [
   { t: 'row', s: 'Codex CLI         388 files' },
   { t: 'row', s: 'Gemini CLI         97 files' },
   { t: 'hi', s: "1,284 hrs · 1,906 sessions · you're a Nightmaxxer" },
-  { t: 'dim', s: 'Your cards: http://127.0.0.1:52817/' },
+  { t: 'dim', s: 'Uploading the numbers on your cards (never prompts or code)...' },
+  { t: 'row', s: 'Done, @you.' },
+  { t: 'dim', s: 'Your cards: https://agentmaxxing.in/u/you' },
 ];
 
 // A pretend terminal that types the command and prints what the CLI prints.

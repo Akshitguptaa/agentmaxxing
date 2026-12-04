@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { browserCommand } from '../bin/open.js';
 import { roots, scan } from '../bin/scan.js';
 
-const URL = 'http://127.0.0.1:4321/';
+const URL = 'https://agentmaxxing.in/u/tester';
 
 const claudeLine = (id, min) =>
   JSON.stringify({
@@ -94,6 +94,6 @@ test('browser opening on each platform', () => {
   assert.deepEqual(browserCommand(URL, 'linux', { BROWSER: 'firefox:chromium', DISPLAY: ':0' }), ['firefox', [URL]]);
   // WSL opens the Windows browser, even with no display
   assert.deepEqual(browserCommand(URL, 'linux', {}, true), ['cmd.exe', ['/c', 'start', '', URL]]);
-  // Headless server: nothing to open; the CLI prints an SSH tunnel hint
+  // Headless server: nothing to open; the CLI prints the link
   assert.equal(browserCommand(URL, 'linux', {}), null);
 });

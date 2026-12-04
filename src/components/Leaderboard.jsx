@@ -80,7 +80,7 @@ export default function Leaderboard() {
 
         {status === 'error' && (
           <p className="board-note">
-            The leaderboard couldn&apos;t load. {typeof window !== 'undefined' && window.location.hostname === '127.0.0.1' ? 'It only runs on agentmaxxing.in.' : 'Try again in a minute.'}
+            The leaderboard couldn&apos;t load. Try again in a minute.
           </p>
         )}
         {status === 'ok' && !rows.length && (

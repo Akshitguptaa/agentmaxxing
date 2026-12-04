@@ -4,26 +4,26 @@
 
 Claude Code, Codex CLI, Gemini CLI, Copilot CLI and Cursor already keep logs on your laptop. agentmaxxing reads them on your machine and turns them into share cards sized for X: hours, tokens, tool calls, your maxxer type, your confessions ("fix it" ×412), and a heatmap of your year.
 
-Nothing is uploaded unless you run `share` or `publish`. No account needed, and no analytics.
+Prompts and code never leave your computer: only the numbers on your cards are uploaded, and you're asked once first. No analytics.
 
 ```sh
 npx agentmaxxing
 ```
 
-Or open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto the page. Your browser reads it.
+It reads your logs, logs you in with GitHub, and opens your cards at `agentmaxxing.in/u/<your GitHub username>`. That page is unlisted until you join the leaderboard.
 
-## Share your cards, join the leaderboard
+Don't want to upload anything? Open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto the page. Your browser reads it and nothing is sent.
 
-The page `npx agentmaxxing` opens lives on `127.0.0.1`, so only you can see it. To share:
+## Commands
 
 ```sh
-npx agentmaxxing share       # a public link: agentmaxxing.in/u/<your GitHub username>
-npx agentmaxxing publish     # the same link, plus a spot on agentmaxxing.in/leaderboard
-npx agentmaxxing unpublish   # take both down
-npx agentmaxxing logout      # forget the GitHub login saved on this computer
+npx agentmaxxing             # your cards at agentmaxxing.in/u/<you> (unlisted)
+npx agentmaxxing publish     # the same, plus a spot on agentmaxxing.in/leaderboard
+npx agentmaxxing unpublish   # take your page and leaderboard entry down
+npx agentmaxxing logout      # forget the GitHub login (and your yes) saved on this computer
 ```
 
-The first time, you log in with GitHub in your browser (a one-time code, no password typed in the terminal). It asks for no permissions: it only shows your username. Before anything is sent, the CLI prints exactly what will be public and asks you to confirm.
+The first time, you log in with GitHub in your browser (a one-time code, no password typed in the terminal). It asks for no permissions: it only proves your username. Before the first upload, the CLI prints exactly what will be public and asks you to confirm. Your yes is remembered (separately for your page and the leaderboard), so later runs go straight through. `logout` forgets it.
 
 What is sent: the numbers on your cards (hours, tokens, cost, sessions, streaks, the heatmap, phrase counts, agent and model names, your type). Never sent: prompts, code, file names, folder paths, repo names. Your GitHub token is checked with GitHub once per request and never stored by the site.
 
@@ -61,7 +61,7 @@ Next up: Cline / Roo Code, OpenCode, Aider.
 Works on macOS with Node 20 or newer, on Apple Silicon and Intel.
 
 - **Install Node** with `brew install node`, or the installer from nodejs.org. Then run `npx agentmaxxing` in Terminal.
-- **The page opens in your default browser** (Safari, Chrome, Arc...) via `open`.
+- **Your cards open in your default browser** (Safari, Chrome, Arc...) via `open`.
 - **Hidden folders.** To drop `~/.claude` into the page instead, press `Cmd` `Shift` `.` in the file picker, or `Cmd` `Shift` `G` and type `~/.claude`.
 - **Safari.** Post on X copies your card and opens the post in one click, which Safari only allows when both start straight from the click. If Safari still blocks the copy, use Download and attach the image.
 
@@ -71,43 +71,34 @@ CI runs the tests on `macos-latest` and runs the real CLI end to end there with 
 
 Works on any Linux with Node 20 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu, Arch and macOS (`scripts/smoke.sh`).
 
-- **Arch.** `sudo pacman -S nodejs npm`, then `npx agentmaxxing`. Install `xdg-utils` if you want the page to open by itself.
+- **Arch.** `sudo pacman -S nodejs npm`, then `npx agentmaxxing`. Install `xdg-utils` if you want your cards to open by themselves.
 
 - **Log folders.** `$XDG_CONFIG_HOME` (default `~/.config`) is searched as well as the home folder. A `~/.claude` that is a symlink to `~/.config/claude` is read once, not twice.
-- **Opening the page.** The CLI uses `$BROWSER` if you set it, otherwise `xdg-open`.
-- **WSL.** The page opens in your Windows browser. Logs from agents you run inside WSL are read from the WSL home folder. For agents you run on the Windows side, run `npx agentmaxxing` from Windows instead.
-- **Servers over SSH.** With no display, the CLI doesn't try to open a browser. It prints a tunnel command instead:
-
-  ```
-  ssh -N -L 4321:127.0.0.1:4321 your-server     # on your own computer
-  npx agentmaxxing --port 4321                  # on the server
-  ```
-
-  Then open http://127.0.0.1:4321/ on your own computer. Use the same port on both ends: the page only answers to `127.0.0.1:<its port>` and `localhost:<its port>`.
+- **Opening your cards.** The CLI uses `$BROWSER` if you set it, otherwise `xdg-open`.
+- **WSL.** Your cards open in your Windows browser. Logs from agents you run inside WSL are read from the WSL home folder. For agents you run on the Windows side, run `npx agentmaxxing` from Windows instead.
+- **Servers over SSH.** With no display, the CLI doesn't try to open a browser. It prints the GitHub login code and your cards' link: open them on any device.
 
 ## Options
 
 ```
 npx agentmaxxing [command] [options]
 
-  commands: share, publish, unpublish, logout (see above)
+  commands: publish, unpublish, logout (see above)
 
   --only claude,codex    only these agents (claude, codex, gemini, copilot, cursor)
-  --year 2026|all        which year to count (default: this year)
-  --json                 print the stats as JSON and exit (no browser)
-  --no-open              start the page but don't open a browser
-  --port 4321            port for the local page (default: any free port)
-  -y, --yes              don't ask before sharing or publishing
+  --year 2026|all        which year to count (default: this year; all needs --json)
+  --json                 print the stats as JSON and exit (uploads nothing, no login)
+  --no-open              don't open a browser, just print the link
+  -y, --yes              don't ask before uploading
 ```
 
 ## Privacy
 
 Agent logs hold prompts, code and sometimes secrets, so the design keeps them on your machine:
 
-- **Parsing happens locally**: in Node for the CLI, in a Web Worker for folder drops.
+- **Parsing happens locally**: in Node for the CLI, in a Web Worker for folder drops. Only the finished numbers are uploaded, and folder drops upload nothing.
 - **The stats hold only numbers, dates, model names and fixed labels.** Prompt and reply text is matched against a fixed list of phrases as it is read, then dropped. Folder paths, project names, branch names and tool names are never output.
-- **Making your cards needs no network.** The page's Content Security Policy allows requests to its own site only, which it uses just for the leaderboard and shared profiles.
-- **The CLI's page listens on 127.0.0.1 only.**
+- **The page talks to its own site only.** Its Content Security Policy allows requests to agentmaxxing.in and nothing else, used just for the leaderboard and profiles.
 - **Share links put the numbers after the `#`.** Browsers never send that part of a URL to a server. A friend's link is treated as untrusted input and rebuilt field by field before it is drawn.
 - `test/parsers.test.js` and `test/cursor.test.js` plant fake keys, paths and repo names in sample logs and fail if any of them reach the stats or a share link.
 
@@ -126,7 +117,7 @@ Needs Node 20.9 or newer to build (the published CLI runs on Node 20+).
 
 ```sh
 npm install
-npm test                       # parser, privacy and local-server security tests
+npm test                       # parser, privacy, API and CLI tests
 npm run build                  # Next.js static export to out/, then locks it down (scripts/postbuild.mjs)
 npm start                      # the CLI, against your own logs
 npm run dev                    # Next.js dev server for working on the UI
@@ -142,7 +133,7 @@ The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out
 - `worker/`: the Cloudflare Worker behind `/api/*` and `/u/<name>` (D1 database)
 - `lib/worker.js`: runs the parsers in the browser for folder drops
 - `src/app/`, `src/components/`: the Next.js website
-- `bin/`: the CLI, the folder scanner, the local server, and the GitHub login (`github.js`, `remote.js`)
+- `bin/`: the CLI, the folder scanner, and the GitHub login and upload (`github.js`, `remote.js`)
 - `scripts/postbuild.mjs`: hashes inline scripts into a strict Content Security Policy and writes `out/_headers`
 - `scripts/make-og.py`: draws `public/og.png`, the link preview image
 

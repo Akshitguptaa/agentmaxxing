@@ -3,7 +3,7 @@ import { fontVars } from './fonts.js';
 
 const title = 'agentmaxxing: your 2026 with AI agents';
 const description =
-  'Turn the logs Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor keep on your laptop into cards worth posting. Nothing is uploaded unless you share.';
+  'Turn the logs Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor keep on your laptop into cards worth posting. Prompts and code never leave your laptop: only the numbers do.';
 
 export const metadata = {
   metadataBase: new URL('https://agentmaxxing.in'),
