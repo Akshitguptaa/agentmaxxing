@@ -1,0 +1,16 @@
+// Cloudflare deploy config: a Worker that only serves the static files in out/.
+// There is no "main" script on purpose. With no Worker code, every request is a
+// static asset request, which Cloudflare serves free and without a daily limit.
+// Don't add "main" or "run_worker_first" without reading the free-plan limits.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agentmaxxing",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  },
+  // Serve on agentmaxxing.in (set up in the dashboard), not on *.workers.dev.
+  "workers_dev": false,
+  "preview_urls": false
+}

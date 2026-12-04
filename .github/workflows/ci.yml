@@ -54,6 +54,8 @@ jobs:
           test -z "$(find out -name '*.map')"
       - name: CLI runs on Linux (shebang, XDG logs, 127.0.0.1 server, headless)
         run: ./scripts/smoke.sh
+      - name: Cloudflare deploy config is valid (dry run, no account needed)
+        run: npx --yes wrangler@4.171.0 deploy --dry-run
 
   # The same on Arch Linux: rolling-release Node, pacman packages.
   arch:
