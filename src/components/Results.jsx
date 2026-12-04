@@ -125,7 +125,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
       '',
       `⏱️ ${plural(stats.hours, 'hour')}`,
       `🔥 ${big(stats.tokens.total)} tokens`,
-      `🧠 ${own ? "I'm a" : 'a'} ${stats.type.name}`,
+      own ? `🧠 I'm a ${stats.type.name}` : `🧠 ${stats.type.name}`,
       '',
       own ? 'How agentmaxxed are you?' : 'How agentmaxxed are you? Find out:',
     ];

@@ -61,7 +61,7 @@ export default function Page() {
           }
           if (window.location.hash === '#me') history.replaceState(null, '', window.location.pathname);
           if (!mine) setFriend(s);
-          document.title = mine ? `Your ${s.year}, agentmaxxed · agentmaxxing` : `@${d.login} is a ${s.type.name} · agentmaxxing`;
+          document.title = mine ? `Your ${s.year}, agentmaxxed · agentmaxxing` : `${d.login} is a ${s.type.name} · agentmaxxing`;
           setViewing({ stats: s, viewer: { login: d.login, rank: d.rank, url: d.url, mine } });
         })
         .catch(() => setMissing('@' + login));
