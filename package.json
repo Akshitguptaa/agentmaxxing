@@ -26,6 +26,7 @@
     "wrapped",
     "year-in-review"
   ],
+  "license": "MIT",
   "homepage": "https://maxxing.sudolife.in",
   "private": true
 }
