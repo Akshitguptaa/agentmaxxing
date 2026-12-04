@@ -58,14 +58,16 @@ export default function Results({ stats, friend }) {
   }
 
   async function post() {
-    const copied = await copyImage(1);
+    // Safari only allows a popup and a clipboard write straight from the
+    // click, before any await. So start the copy, open X, then wait.
+    const copying = copyImage(1);
     const year = stats.year === 'all' ? '' : stats.year + ', ';
     const text = `My ${year}agentmaxxed: ${fmt(stats.hours)} hrs with AI agents, ${big(stats.tokens.total)} tokens. I'm a ${stats.type.name}.\n\nYours:`;
     const intent = new URL('https://x.com/intent/post');
     intent.searchParams.set('text', text);
     intent.searchParams.set('url', shareUrl(stats, clean));
     window.open(intent.toString(), '_blank', 'noopener,noreferrer');
-    if (copied) say('Your type card is copied. Paste it into the post before sending.');
+    if (await copying) say('Your type card is copied. Paste it into the post before sending.');
   }
 
   const found = Object.entries(stats.files || {})

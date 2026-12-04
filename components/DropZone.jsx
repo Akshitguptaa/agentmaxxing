@@ -56,7 +56,8 @@ export default function DropZone({ onFiles, error }) {
       <details className="where">
         <summary>Can&apos;t see those folders?</summary>
         <p>
-          They&apos;re hidden. On a Mac press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the picker. On Linux press <kbd>Ctrl</kbd>{' '}
+          They&apos;re hidden. On a Mac press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the picker, or <kbd>Cmd</kbd>{' '}
+          <kbd>Shift</kbd> <kbd>G</kbd> and type <code>~/.claude</code>. On Linux press <kbd>Ctrl</kbd>{' '}
           <kbd>H</kbd>, or <kbd>Ctrl</kbd> <kbd>L</kbd> and type <code>~/.claude</code> (newer installs may use{' '}
           <code>~/.config/claude</code>). On Windows, type <code>%USERPROFILE%\.claude</code> in the picker&apos;s address bar. Or skip
           the picker and run <code>npx agentmaxxing</code>.

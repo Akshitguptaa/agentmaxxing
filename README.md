@@ -34,9 +34,20 @@ Or open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto
 
 Next up: Cursor, Cline / Roo Code, OpenCode, Aider.
 
+## macOS
+
+Works on macOS with Node 18 or newer, on Apple Silicon and Intel.
+
+- **Install Node** with `brew install node`, or the installer from nodejs.org. Then run `npx agentmaxxing` in Terminal.
+- **The page opens in your default browser** (Safari, Chrome, Arc...) via `open`.
+- **Hidden folders.** To drop `~/.claude` into the page instead, press `Cmd` `Shift` `.` in the file picker, or `Cmd` `Shift` `G` and type `~/.claude`.
+- **Safari.** Post on X copies your card and opens the post in one click, which Safari only allows when both start straight from the click. If Safari still blocks the copy, use Download and attach the image.
+
+CI runs the tests on `macos-latest` and runs the real CLI end to end there with the bash 3.2 macOS ships.
+
 ## Linux
 
-Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu and Arch (`scripts/smoke-linux.sh`).
+Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu, Arch and macOS (`scripts/smoke.sh`).
 
 - **Arch.** `sudo pacman -S nodejs npm`, then `npx agentmaxxing`. Install `xdg-utils` if you want the page to open by itself.
 

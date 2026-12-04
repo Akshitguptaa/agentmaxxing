@@ -49,10 +49,11 @@ jobs:
         run: |
           grep -q "connect-src 'self'" out/_headers
           grep -q "frame-ancestors 'none'" out/_headers
-          ! grep -q "unsafe-inline\|unsafe-eval" out/_headers
+          # (a bare `! grep` line is ignored by bash -e, so fail explicitly)
+          if grep -q "unsafe-inline\|unsafe-eval" out/_headers; then echo "CSP allows unsafe code" >&2; exit 1; fi
           test -z "$(find out -name '*.map')"
       - name: CLI runs on Linux (shebang, XDG logs, 127.0.0.1 server, headless)
-        run: ./scripts/smoke-linux.sh
+        run: ./scripts/smoke.sh
 
   # The same on Arch Linux: rolling-release Node, pacman packages.
   arch:
@@ -69,4 +70,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
-      - run: ./scripts/smoke-linux.sh
+      - run: ./scripts/smoke.sh
+
+  # The real CLI on macOS (Apple Silicon), with the bash 3.2 macOS ships.
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: /bin/bash --version | head -1
+      - run: /bin/bash ./scripts/smoke.sh
