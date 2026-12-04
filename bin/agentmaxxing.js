@@ -72,8 +72,10 @@ async function run(fn) {
   try {
     return await fn();
   } catch (e) {
-    const offline = e && (e.cause?.code === 'ENOTFOUND' || e.cause?.code === 'ECONNREFUSED' || e.cause?.code === 'ETIMEDOUT');
-    fail(offline ? "couldn't reach agentmaxxing.in or github.com. Check your connection." : (e && e.message) || String(e));
+    // fetch() only says "fetch failed"; the reason is in e.cause.
+    const net = e instanceof TypeError && /fetch failed/i.test(e.message);
+    const why = e && e.cause && (e.cause.code || e.cause.message);
+    fail(net ? `couldn't reach agentmaxxing.in or github.com${why ? ` (${why})` : ''}. Check your connection and run it again: nothing was lost.` : (e && e.message) || String(e));
   }
 }
 

@@ -70,11 +70,21 @@ async function login({ say, openBrowser }) {
 }
 
 async function call(method, path, token, body) {
-  const res = await fetch(API + path, {
-    method,
-    headers: { authorization: `Bearer ${token}`, 'user-agent': 'agentmaxxing-cli', ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const send = () =>
+    fetch(API + path, {
+      method,
+      headers: { authorization: `Bearer ${token}`, 'user-agent': 'agentmaxxing-cli', ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  let res;
+  try {
+    res = await send();
+  } catch {
+    // A dropped connection (a deploy, flaky Wi-Fi): try once more. Sending
+    // the same numbers twice is harmless.
+    await new Promise((r) => setTimeout(r, 2000));
+    res = await send();
+  }
   let data = {};
   try {
     data = await res.json();
