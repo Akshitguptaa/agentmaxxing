@@ -58,6 +58,7 @@ cat "$home/cli.log"
 grep -q 'Your cards: https://agentmaxxing.in/u/tester' "$home/cli.log"
 grep -q 'POST /api/entry Bearer tok-smoke' "$home/sent.log"
 if grep -q 'secret-prompt-text\|projects/p' "$home/sent.log"; then echo "log text was uploaded" >&2; exit 1; fi
-if grep -q '127.0.0.1' "$home/cli.log"; then echo "the CLI still mentions a local page" >&2; exit 1; fi
+# (set -x traces the stand-in API's address into the log too, so skip that line.)
+if grep -v AGENTMAXXING_API "$home/cli.log" | grep -q '127\.0\.0\.1'; then echo "the CLI still mentions a local page" >&2; exit 1; fi
 if [ "$(uname -s)" = Linux ]; then grep -q 'No display found' "$home/cli.log"; fi
 echo "smoke test passed on $(uname -sm)"
