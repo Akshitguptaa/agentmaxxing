@@ -12,6 +12,25 @@ const DEFAULT_PICK = [0, 1, 2, 4];
 
 const blobOf = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const plural = (n, w) => `${fmt(n)} ${w}${Math.round(n) === 1 ? '' : 's'}`;
+const X_KEY = 'agentmaxxing:x'; // your X username, kept in this browser only
+const ME_KEY = 'agentmaxxing:me'; // the GitHub login whose page is yours
+const store = {
+  get: (k) => {
+    try {
+      return localStorage.getItem(k) || '';
+    } catch {
+      return '';
+    }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* private mode */
+    }
+  },
+};
 const fileName = (who, i) => `agentmaxxing-${who ? who + '-' : ''}${String(i + 1).padStart(2, '0')}.png`;
 
 // Your own cards (viewer = null, from a folder drop), your own page
@@ -19,8 +38,11 @@ const fileName = (who, i) => `agentmaxxing-${who ? who + '-' : ''}${String(i + 1
 // else's from a profile link (viewer = { login, rank, url }) or an old-style
 // #s= link (viewer = { url }).
 export default function Results({ stats, friend, viewer = null, onMakeYours }) {
-  const own = !viewer || !!viewer.mine;
+  const [mine, setMine] = useState(!!(viewer && viewer.mine));
+  const own = !viewer || mine;
   const [handle, setHandle] = useState('');
+  const [asking, setAsking] = useState(false); // the "what's your X username?" step
+  useEffect(() => setHandle(store.get(X_KEY)), []);
   const [toast, setToast] = useState('');
   const [story, setStory] = useState(stats.hours > 0);
   const [picked, setPicked] = useState(DEFAULT_PICK);
@@ -28,7 +50,12 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
   const blobs = useRef(new Map());
   const timer = useRef(0);
 
-  const who = viewer ? viewer.login || stats.handle || '' : cleanHandle(handle);
+  // On the cards: your X username on your own cards. Someone else's cards
+  // carry the X handle they chose, never their GitHub name (it may be someone
+  // else's on X).
+  const who = own ? cleanHandle(handle) : stats.handle || '';
+  // Their name in the page's words: GitHub login, without an @.
+  const name = viewer && viewer.login ? viewer.login : who ? '@' + who : '';
   // Copy link: your numbers in the link itself when nothing was uploaded.
   const link = viewer ? viewer.url : shareUrl(stats, who);
   // The X post: a short link. A folder drop has no page, so it links the site.
@@ -88,14 +115,29 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
     saveFile(await blobOf(canvases.current[i]), fileName(who, i));
   }
 
+  // No @ for anyone: a GitHub login is not an X handle, and tagging the
+  // wrong person is worse than tagging no one.
   function postText() {
-    const year = stats.year === 'all' ? '' : stats.year + ' ';
-    const subject = own ? 'My' : who ? `@${who}'s` : 'Their';
-    return `${subject} ${year}agentmaxxed: ${fmt(stats.hours)} hrs with AI agents, ${big(stats.tokens.total)} tokens. ${own ? "I'm" : who ? `@${who} is` : "They're"} a ${stats.type.name}.\n\n${viewer ? (own ? 'My cards:' : 'Their cards:') : 'Make yours:'}`;
+    const span = stats.year === 'all' ? 'all-time' : stats.year;
+    const whose = own ? 'My' : name ? `${name.replace(/^@/, '')}'s` : 'Their';
+    const lines = [
+      `${whose} ${span} with AI coding agents:`,
+      '',
+      `⏱️ ${plural(stats.hours, 'hour')}`,
+      `🔥 ${big(stats.tokens.total)} tokens`,
+      `🧠 ${own ? "I'm a" : 'a'} ${stats.type.name}`,
+      '',
+      own ? 'How agentmaxxed are you?' : 'How agentmaxxed are you? Find out:',
+    ];
+    return lines.join('\n');
   }
 
   function post() {
     if (!picked.length) return say('Pick at least one card to post.');
+    // Ask once for the X username that goes on the cards.
+    if (own && !cleanHandle(handle) && !asking) return setAsking(true);
+    setAsking(false);
+    if (own) store.set(X_KEY, cleanHandle(handle));
     const ready = picked.every((i) => blobs.current.has(i));
     const files = ready ? picked.map((i) => new File([blobs.current.get(i)], fileName(who, i), { type: 'image/png' })) : [];
     const text = postText();
@@ -154,12 +196,12 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
         <div className="results-head">
           <div>
             <p className="eyebrow">
-              {own ? `Your ${stats.year === 'all' ? 'all-time' : stats.year}` : `${who ? '@' + who + "'s" : 'Their'} ${stats.year}`}
+              {own ? `Your ${stats.year === 'all' ? 'all-time' : stats.year}` : `${name ? name + "'s" : 'Their'} ${stats.year}`}
               {range && ` · ${range}`}
               {viewer && viewer.rank ? ` · #${viewer.rank} on the leaderboard` : ''}
             </p>
             <h1>
-              {own ? 'You’re' : who ? `@${who} is` : 'They’re'} a <span className="hl">{stats.type.name}</span>.
+              {own ? 'You’re' : name ? `${name} is` : 'They’re'} a <span className="hl">{stats.type.name}</span>.
             </h1>
             <ul className="facts">
               {facts.map(([n, l]) => (
@@ -176,17 +218,18 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
         </div>
 
         <div className="share-bar">
-          {!viewer && (
+          {own && (
             <label className="handle">
               <span>@</span>
               <input
                 type="text"
-                placeholder="yourhandle"
+                placeholder="your X username"
                 maxLength={30}
                 autoComplete="off"
-                aria-label="Your X handle, shown on the cards"
+                aria-label="Your X username, shown on the cards"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
+                onBlur={() => store.set(X_KEY, cleanHandle(handle))}
               />
             </label>
           )}
@@ -196,9 +239,58 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
           <button type="button" className="btn big" onClick={copyLink}>
             Copy link
           </button>
+          {viewer && viewer.login && !mine && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                store.set(ME_KEY, viewer.login.toLowerCase());
+                setMine(true);
+              }}
+            >
+              This is my page
+            </button>
+          )}
           <p className="toast" role="status" aria-live="polite">
             {toast || `Tick up to ${MAX_ON_X} cards to post.`}
           </p>
+          {asking && (
+            <form
+              className="ask-x"
+              onSubmit={(e) => {
+                e.preventDefault();
+                post();
+              }}
+            >
+              <b>What&apos;s your X username?</b>
+              <p>It goes on your cards, so people know whose they are. Not your GitHub name: the two can differ.</p>
+              <label className="handle">
+                <span>@</span>
+                <input
+                  type="text"
+                  placeholder="username"
+                  maxLength={30}
+                  autoComplete="off"
+                  autoFocus
+                  aria-label="Your X username"
+                  value={handle}
+                  onChange={(e) => setHandle(e.target.value)}
+                />
+              </label>
+              <div className="ask-x-actions">
+                <button type="submit" className="btn lime" disabled={!cleanHandle(handle)}>
+                  Post on X
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={post}
+                >
+                  Post without it
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
         <div className="cards">

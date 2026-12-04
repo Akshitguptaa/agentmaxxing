@@ -16,14 +16,14 @@ export const metadata = {
     description,
     url: 'https://agentmaxxing.in/',
     siteName: 'agentmaxxing',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Your 2026, agentmaxxed. npx agentmaxxing' }],
+    images: [{ url: '/og.png?v=2', width: 1200, height: 630, alt: 'Your 2026, agentmaxxed. npx agentmaxxing' }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Your 2026, agentmaxxed.',
     description,
-    images: ['/og.png'],
+    images: ['/og.png?v=2'],
   },
 };
 

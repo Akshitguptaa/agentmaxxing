@@ -27,8 +27,8 @@ d.text((128, 58), 'agentmaxxing', font=font('segoeuib.ttf', 36), fill=INK)
 
 d.text((60, 150), 'Your 2026,', font=font('segoeuib.ttf', 120), fill=INK)
 d.text((60, 280), 'agentmaxxed.', font=font('segoeuib.ttf', 120), fill=INK)
-d.text((64, 440), 'Cards from your Claude Code, Codex, Gemini CLI and Copilot CLI logs.', font=font('segoeui.ttf', 30), fill=INK)
-d.text((64, 480), 'Runs on your machine. Nothing is uploaded.', font=font('segoeui.ttf', 30), fill=INK)
+d.text((64, 440), 'Cards from your Claude Code, Codex, Gemini, Copilot and Cursor logs.', font=font('segoeui.ttf', 30), fill=INK)
+d.text((64, 480), 'Your prompts and code never leave your machine.', font=font('segoeui.ttf', 30), fill=INK)
 
 d.rounded_rectangle((64, 540, 470, 600), radius=14, fill=INK)
 d.text((88, 551), 'npx agentmaxxing', font=font('consolab.ttf', 30), fill=LIME)
