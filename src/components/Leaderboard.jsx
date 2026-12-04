@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { big } from '../../lib/cards.js';
 import { BOARDS } from '../../lib/publish.js';
 import { Footer, Header } from './Chrome.jsx';
+import Sponsors from './Sponsors.jsx';
 
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: Math.max(1, THIS_YEAR - 2025 + 1) }, (_, i) => THIS_YEAR - i);
@@ -123,6 +124,7 @@ export default function Leaderboard() {
           <code>npx agentmaxxing publish</code>
         </div>
       </main>
+      <Sponsors />
       <Footer />
     </>
   );

@@ -11,6 +11,7 @@ import Terminal from '../components/Terminal.jsx';
 import DropZone from '../components/DropZone.jsx';
 import Types from '../components/Types.jsx';
 import Results from '../components/Results.jsx';
+import Sponsors from '../components/Sponsors.jsx';
 import Privacy from '../components/Privacy.jsx';
 import CardCanvas from '../components/CardCanvas.jsx';
 import { Footer, Header } from '../components/Chrome.jsx';
@@ -155,6 +156,7 @@ export default function Page() {
           <>
             <Hero />
             <Marquee />
+            <Sponsors />
 
             <section className="wrap section">
               <div className="section-head">
