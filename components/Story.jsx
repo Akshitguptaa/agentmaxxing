@@ -9,7 +9,7 @@ const DURATION = 5200;
 
 // Full-screen, one card at a time, like a year-in-review story. Tap the right
 // side or press → for the next card, the left side or ← to go back.
-export default function Story({ stats, friend, onDone }) {
+export default function Story({ stats, friend, handle, onDone }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef(0);
@@ -57,7 +57,7 @@ export default function Story({ stats, friend, onDone }) {
       </div>
       <div className="story-stage" onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
         <button type="button" className="story-hit left" onClick={prev} aria-label="Previous card" />
-        <CardCanvas key={i} index={i} stats={stats} friend={friend} animate className="story-card" label={TITLES[i]} />
+        <CardCanvas key={i} index={i} stats={stats} handle={handle} friend={friend} animate className="story-card" label={TITLES[i]} />
         <button type="button" className="story-hit right" onClick={next} aria-label="Next card" />
       </div>
       <p className="story-hint">Tap or press → for the next card · hold to pause</p>

@@ -6,8 +6,8 @@ export default function Privacy() {
       <div>
         <h2>Nothing leaves your device.</h2>
         <p>
-          Agent logs hold prompts, code and sometimes keys, so they are read on your machine and thrown away. After this
-          page loads it makes no network requests. Turn off your Wi-Fi and it still works.
+          Agent logs hold prompts, code and sometimes keys, so they are read on your machine and thrown away. Making your
+          cards needs no network: turn off your Wi-Fi and it still works. Only you can choose to share the numbers.
         </p>
       </div>
       <dl>
@@ -22,6 +22,13 @@ export default function Privacy() {
         <div>
           <dt>Share link</dt>
           <dd>Only the numbers, after the # in the URL, which browsers never send to a server</dd>
+        </div>
+        <div>
+          <dt>Leaderboard (optional)</dt>
+          <dd>
+            <code>npx agentmaxxing publish</code> sends the numbers on your cards and shows your GitHub username. Your GitHub
+            login is checked once and never stored. <code>unpublish</code> deletes it all.
+          </dd>
         </div>
         <div>
           <dt>Source</dt>
