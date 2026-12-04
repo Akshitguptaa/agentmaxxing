@@ -13,6 +13,7 @@ import Results from '../components/Results.jsx';
 import Privacy from '../components/Privacy.jsx';
 import CardCanvas from '../components/CardCanvas.jsx';
 import Logo from '../components/Logo.jsx';
+import { MadeBy, SocialIcons } from '../components/Social.jsx';
 
 const YEAR = new Date().getFullYear();
 
@@ -85,6 +86,7 @@ export default function Page() {
             {landing && <a href="#how">How it works</a>}
             {landing && <a href="#types">Types</a>}
             <a href="#privacy">Privacy</a>
+            <SocialIcons />
           </nav>
         </div>
       </header>
@@ -173,7 +175,7 @@ export default function Page() {
             <Logo size={20} />
             agentmaxxing.in
           </span>
-          <span>MIT licensed · runs on your machine</span>
+          <MadeBy />
           <span>Not affiliated with Anthropic, OpenAI, Google or GitHub.</span>
         </div>
       </footer>

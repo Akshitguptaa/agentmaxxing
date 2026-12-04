@@ -1,3 +1,5 @@
+import { GITHUB_URL } from './Social.jsx';
+
 export default function Privacy() {
   return (
     <section id="privacy" className="wrap privacy">
@@ -23,7 +25,13 @@ export default function Privacy() {
         </div>
         <div>
           <dt>Source</dt>
-          <dd>MIT licensed. Read the parsers before you trust them.</dd>
+          <dd>
+            MIT licensed.{' '}
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              Read the parsers
+            </a>{' '}
+            before you trust them.
+          </dd>
         </div>
       </dl>
     </section>
