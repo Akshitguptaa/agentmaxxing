@@ -50,9 +50,19 @@ export default function Page() {
         .then((d) => {
           const s = d && decode(d.stats);
           if (!s) return setMissing('@' + login);
-          setFriend(s);
-          document.title = `@${d.login} is a ${s.type.name} · agentmaxxing`;
-          setViewing({ stats: s, viewer: { login: d.login, rank: d.rank, url: d.url } });
+          // The CLI opens your page with #me; remember it so later visits are yours too.
+          const key = 'agentmaxxing:me';
+          let mine = false;
+          try {
+            if (window.location.hash === '#me') localStorage.setItem(key, d.login.toLowerCase());
+            mine = localStorage.getItem(key) === d.login.toLowerCase();
+          } catch {
+            mine = window.location.hash === '#me';
+          }
+          if (window.location.hash === '#me') history.replaceState(null, '', window.location.pathname);
+          if (!mine) setFriend(s);
+          document.title = mine ? `Your ${s.year}, agentmaxxed · agentmaxxing` : `@${d.login} is a ${s.type.name} · agentmaxxing`;
+          setViewing({ stats: s, viewer: { login: d.login, rank: d.rank, url: d.url, mine } });
         })
         .catch(() => setMissing('@' + login));
       return;

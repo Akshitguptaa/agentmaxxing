@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CARD_COUNT, big } from '../../lib/cards.js';
-import { cleanHandle, shareUrl } from '../../lib/share.js';
+import { cleanHandle, shareUrl, SITE_URL } from '../../lib/share.js';
 import CardCanvas from './CardCanvas.jsx';
 import Story from './Story.jsx';
 
@@ -14,10 +14,12 @@ const blobOf = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'))
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const fileName = (who, i) => `agentmaxxing-${who ? who + '-' : ''}${String(i + 1).padStart(2, '0')}.png`;
 
-// Your own cards (viewer = null), or someone else's from a profile link
-// (viewer = { login, rank, url }) or an old-style #s= link (viewer = { url }).
+// Your own cards (viewer = null, from a folder drop), your own page
+// (viewer = { login, rank, url, mine: true }, opened by the CLI), or someone
+// else's from a profile link (viewer = { login, rank, url }) or an old-style
+// #s= link (viewer = { url }).
 export default function Results({ stats, friend, viewer = null, onMakeYours }) {
-  const own = !viewer;
+  const own = !viewer || !!viewer.mine;
   const [handle, setHandle] = useState('');
   const [toast, setToast] = useState('');
   const [story, setStory] = useState(stats.hours > 0);
@@ -26,8 +28,11 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
   const blobs = useRef(new Map());
   const timer = useRef(0);
 
-  const who = own ? cleanHandle(handle) : viewer.login || stats.handle || '';
-  const link = own ? shareUrl(stats, who) : viewer.url;
+  const who = viewer ? viewer.login || stats.handle || '' : cleanHandle(handle);
+  // Copy link: your numbers in the link itself when nothing was uploaded.
+  const link = viewer ? viewer.url : shareUrl(stats, who);
+  // The X post: a short link. A folder drop has no page, so it links the site.
+  const postLink = viewer ? viewer.url : SITE_URL;
 
   const closeStory = useCallback(() => {
     setStory(false);
@@ -86,7 +91,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
   function postText() {
     const year = stats.year === 'all' ? '' : stats.year + ' ';
     const subject = own ? 'My' : who ? `@${who}'s` : 'Their';
-    return `${subject} ${year}agentmaxxed: ${fmt(stats.hours)} hrs with AI agents, ${big(stats.tokens.total)} tokens. ${own ? "I'm" : who ? `@${who} is` : "They're"} a ${stats.type.name}.\n\nYours:`;
+    return `${subject} ${year}agentmaxxed: ${fmt(stats.hours)} hrs with AI agents, ${big(stats.tokens.total)} tokens. ${own ? "I'm" : who ? `@${who} is` : "They're"} a ${stats.type.name}.\n\n${viewer ? (own ? 'My cards:' : 'Their cards:') : 'Make yours:'}`;
   }
 
   function post() {
@@ -98,7 +103,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
     // Phones: the share sheet attaches the images straight to the X post.
     const phone = window.matchMedia('(pointer: coarse)').matches;
     if (phone && files.length && navigator.canShare && navigator.canShare({ files })) {
-      navigator.share({ files, text: `${text} ${link}` }).catch(() => {});
+      navigator.share({ files, text: `${text} ${postLink}` }).catch(() => {});
       return;
     }
 
@@ -106,7 +111,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
     // the post ready for you to drag them in.
     const intent = new URL('https://x.com/intent/post');
     intent.searchParams.set('text', text);
-    intent.searchParams.set('url', link);
+    intent.searchParams.set('url', postLink);
     window.open(intent.toString(), '_blank', 'noopener,noreferrer');
     if (files.length) files.forEach((f) => saveFile(f, f.name));
     else picked.forEach((i) => download(i));
@@ -116,7 +121,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(link);
-      say(own ? 'Link copied. It holds only your numbers, and opens your cards as a story.' : 'Link copied.');
+      say(!viewer ? 'Link copied. It holds only your numbers, and opens your cards as a story.' : 'Link copied.');
     } catch {
       say('Could not copy the link.');
     }
@@ -171,7 +176,7 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
         </div>
 
         <div className="share-bar">
-          {own && (
+          {!viewer && (
             <label className="handle">
               <span>@</span>
               <input
@@ -225,7 +230,20 @@ export default function Results({ stats, friend, viewer = null, onMakeYours }) {
           })}
         </div>
 
-        {own ? (
+        {own && viewer ? (
+          <div className="next-steps">
+            <div>
+              <b>{viewer.rank ? `You're #${viewer.rank} on the leaderboard.` : 'Want a spot on the leaderboard?'}</b>
+              <p>
+                {viewer.rank
+                  ? 'Run it again any time to update your numbers. To take your page and entry down:'
+                  : 'This page is unlisted: only people with the link see it. To join the board, or take your page down:'}
+              </p>
+            </div>
+            {!viewer.rank && <code>npx agentmaxxing publish</code>}
+            <code>npx agentmaxxing unpublish</code>
+          </div>
+        ) : own ? (
           <div className="next-steps">
             <div>
               <b>Want a short link, or a spot on the leaderboard?</b>

@@ -22,7 +22,7 @@ export default function Hero() {
         <div className="hero-copy">
           <p className="pill">
             <span className="dot" />
-            2026 edition · runs 100% on your machine
+            2026 edition · your prompts stay on your machine
           </p>
           <h1>
             Your 2026,

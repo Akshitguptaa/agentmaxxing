@@ -1,24 +1,64 @@
 'use client';
 
-import { useState } from 'react';
-import { parserFor } from '../../lib/parsers.js';
+import { useEffect, useRef, useState } from 'react';
+import { collectDropped, withGuessedPaths } from '../../lib/drop.js';
 
 export default function DropZone({ onFiles, error }) {
   const [over, setOver] = useState(false);
+  const [reading, setReading] = useState(0); // files seen while walking a dropped folder
+  const [busy, setBusy] = useState(false);
+  const depth = useRef(0); // dragenter/leave fire for every child; count them
 
-  function picked(e) {
-    onFiles([...e.target.files].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
+  async function picked(e) {
+    const list = [...e.target.files].map((file) => ({ file, path: file.webkitRelativePath || file.name }));
     e.target.value = '';
+    onFiles(await withGuessedPaths(list));
   }
 
-  async function dropped(e) {
-    e.preventDefault();
-    setOver(false);
-    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-    const files = [];
-    for (const entry of entries) await collect(entry, '', files);
-    onFiles(files);
-  }
+  // A drop anywhere on the page counts: missing the box by a few pixels
+  // would otherwise make the browser open the file and leave the page.
+  useEffect(() => {
+    const has = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    const enter = (e) => {
+      if (!has(e)) return;
+      e.preventDefault();
+      depth.current++;
+      setOver(true);
+    };
+    const overFn = (e) => {
+      if (!has(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    };
+    const leave = (e) => {
+      if (!has(e)) return;
+      depth.current = Math.max(0, depth.current - 1);
+      if (!depth.current) setOver(false);
+    };
+    const drop = async (e) => {
+      if (!has(e)) return;
+      e.preventDefault();
+      depth.current = 0;
+      setOver(false);
+      setBusy(true);
+      setReading(0);
+      try {
+        onFiles(await collectDropped(e.dataTransfer, (n) => setReading(n)));
+      } finally {
+        setBusy(false);
+      }
+    };
+    window.addEventListener('dragenter', enter);
+    window.addEventListener('dragover', overFn);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragenter', enter);
+      window.removeEventListener('dragover', overFn);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('drop', drop);
+    };
+  }, [onFiles]);
 
   return (
     <section className="wrap section" id="drop">
@@ -27,22 +67,24 @@ export default function DropZone({ onFiles, error }) {
         <h2>Or drop your log folder here.</h2>
         <p className="lede">Your browser reads it. Nothing is sent anywhere, not even to us.</p>
       </div>
-      <label
-        className={'drop' + (over ? ' over' : '')}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={dropped}
-      >
-        <input type="file" multiple webkitdirectory="" directory="" onChange={picked} />
+      <label className={'drop' + (over ? ' over' : '')}>
+        <input type="file" multiple webkitdirectory="" directory="" onChange={picked} disabled={busy} />
         <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M12 10v6m-3-3l3-3 3 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="drop-title">
-          <b>Choose a folder</b> or drag it in
+        <span className="drop-title" aria-live="polite">
+          {busy ? (
+            <>
+              Reading the folder… <b>{reading.toLocaleString('en-US')}</b> files
+            </>
+          ) : over ? (
+            <b>Drop it anywhere</b>
+          ) : (
+            <>
+              <b>Choose a folder</b> or drag it in
+            </>
+          )}
         </span>
         <span className="drop-paths">
           <code>~/.claude</code> <code>~/.config/claude</code> <code>~/.codex</code> <code>~/.gemini</code> <code>~/.copilot</code> <code>~/.cursor</code>
@@ -65,20 +107,4 @@ export default function DropZone({ onFiles, error }) {
       </details>
     </section>
   );
-}
-
-// Walk a dropped folder, keeping only files a parser wants.
-async function collect(entry, prefix, out) {
-  const path = prefix + entry.name;
-  if (entry.isFile) {
-    if (!parserFor(path)) return;
-    out.push({ file: await new Promise((res, rej) => entry.file(res, rej)), path });
-  } else if (entry.isDirectory) {
-    const reader = entry.createReader();
-    for (;;) {
-      const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
-      if (!batch.length) break;
-      for (const child of batch) await collect(child, path + '/', out);
-    }
-  }
 }

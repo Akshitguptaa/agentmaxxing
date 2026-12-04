@@ -123,7 +123,7 @@ export async function publishOrShare(stats, { listed, yes, say, fail, openBrowse
   // Run twice in a row: the page from a moment ago is already up to date.
   if (r.status === 429 && r.data.url && (!listed || r.data.listed)) {
     say(`\n  Your page was updated under a minute ago: ${r.data.url}\n`);
-    openBrowser(r.data.url);
+    openBrowser(r.data.url + '#me');
     return true;
   }
   if (r.status !== 200) fail(r.data.error || `agentmaxxing.in answered ${r.status}`);
@@ -133,7 +133,7 @@ export async function publishOrShare(stats, { listed, yes, say, fail, openBrowse
   say(`  Your cards: ${r.data.url}`);
   if (!r.data.listed) say('  Join the leaderboard: npx agentmaxxing publish');
   say(`  Take it down any time: npx agentmaxxing unpublish\n`);
-  openBrowser(r.data.url);
+  openBrowser(r.data.url + '#me'); // #me: the page shows it as yours
   return true;
 }
 
