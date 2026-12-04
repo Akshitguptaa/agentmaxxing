@@ -36,7 +36,9 @@ Next up: Cursor, Cline / Roo Code, OpenCode, Aider.
 
 ## Linux
 
-Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), macOS and Windows.
+Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), Arch Linux, macOS and Windows, and runs the real CLI end to end on Ubuntu and Arch (`scripts/smoke-linux.sh`).
+
+- **Arch.** `sudo pacman -S nodejs npm`, then `npx agentmaxxing`. Install `xdg-utils` if you want the page to open by itself.
 
 - **Log folders.** `$XDG_CONFIG_HOME` (default `~/.config`) is searched as well as the home folder. A `~/.claude` that is a symlink to `~/.config/claude` is read once, not twice.
 - **Opening the page.** The CLI uses `$BROWSER` if you set it, otherwise `xdg-open`.
