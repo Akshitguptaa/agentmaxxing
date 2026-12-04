@@ -39,7 +39,6 @@ export function Footer() {
           agentmaxxing.in
         </span>
         <MadeBy />
-        <span>Not affiliated with Anthropic, OpenAI, Google or GitHub.</span>
       </div>
     </footer>
   );

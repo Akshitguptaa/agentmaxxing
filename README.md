@@ -153,4 +153,4 @@ If agentmaxxing made you laugh at your own stats, you can [buy me a coffee](http
 
 ## License
 
-MIT. Not affiliated with Anthropic, OpenAI, Google or GitHub.
+MIT.
