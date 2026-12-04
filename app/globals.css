@@ -296,7 +296,8 @@ kbd { background: var(--ink3); border: 1px solid var(--line2); border-bottom-wid
 }
 @media (max-width: 620px) {
   .wrap { padding-left: 18px; padding-right: 18px; }
-  .top nav a:not(:last-child) { display: none; }
+  .top nav > a { display: none; } /* phones: icons only */
+  .social { border-left: 0; padding-left: 0; }
   .strip, .type-grid, .privacy dl { grid-template-columns: minmax(0, 1fr); }
   .section { padding-top: 80px; }
   .cmd code { font-size: 16px; }
@@ -318,4 +319,3 @@ kbd { background: var(--ink3); border: 1px solid var(--line2); border-bottom-wid
 .social a:hover { color: var(--ink); background: var(--lime); }
 .made-by a { display: inline-flex; align-items: center; gap: 5px; color: var(--soft); text-decoration: none; font-weight: 500; }
 .made-by a:hover { color: var(--lime); }
-@media (max-width: 620px) { .social { padding-left: 10px; } }
