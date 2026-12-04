@@ -23,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "agentmaxxing",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "23904c69-601c-4ece-9563-600e9b87f0a4"
     }
   ],
   // Serve on agentmaxxing.in (set up in the dashboard), not on *.workers.dev.

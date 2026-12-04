@@ -9,7 +9,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 // The OAuth app's client ID. Public by design (it is in every login URL).
-export const CLIENT_ID = process.env.AGENTMAXXING_GITHUB_CLIENT_ID || 'Ov23liAGENTMAXXINGTODO';
+export const CLIENT_ID = process.env.AGENTMAXXING_GITHUB_CLIENT_ID || 'Ov23liVB83nUEO3IUqCH';
 export const configured = () => !CLIENT_ID.endsWith('TODO');
 
 export function authFile(env = process.env, home = homedir(), platform = process.platform) {
