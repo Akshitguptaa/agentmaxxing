@@ -141,10 +141,6 @@ The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out
 
 Cloudflare Workers, set up by `wrangler.jsonc`: build with `npm run build`, deploy with `npx wrangler deploy`. Static files are served directly (free, no daily limit). The Worker runs only for `/api/*` and `/u/<name>`, and stores published profiles in a D1 database whose ID goes in `wrangler.jsonc`. The CLI's GitHub login uses an OAuth App with Device Flow turned on; its client ID is in `bin/github.js`.
 
-## Support
-
-If agentmaxxing made you laugh at your own stats, you can [buy me a coffee](https://buymeacoffee.com/sudolyf).
-
 ## License
 
 MIT.

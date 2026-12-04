@@ -7,3 +7,6 @@ next-env.d.ts
 .env*
 # stats you generate from your own logs
 agentmaxxing-stats.json
+
+# launch posts and images (local only)
+launch/
