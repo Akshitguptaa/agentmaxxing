@@ -138,7 +138,7 @@ The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out
 - `lib/publish.js`: what a published profile holds, and the checks it must pass
 - `worker/`: the Cloudflare Worker behind `/api/*` and `/u/<name>` (D1 database)
 - `lib/worker.js`: runs the parsers in the browser for folder drops
-- `app/`, `components/`: the Next.js UI
+- `src/app/`, `src/components/`: the Next.js website
 - `bin/`: the CLI, the folder scanner, the local server, and the GitHub login (`github.js`, `remote.js`)
 - `scripts/postbuild.mjs`: hashes inline scripts into a strict Content Security Policy and writes `out/_headers`
 - `scripts/make-og.py`: draws `public/og.png`, the link preview image

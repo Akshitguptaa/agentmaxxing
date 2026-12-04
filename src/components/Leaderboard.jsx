@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { big } from '../lib/cards.js';
-import { BOARDS } from '../lib/publish.js';
+import { big } from '../../lib/cards.js';
+import { BOARDS } from '../../lib/publish.js';
 import { Footer, Header } from './Chrome.jsx';
 
 const THIS_YEAR = new Date().getFullYear();

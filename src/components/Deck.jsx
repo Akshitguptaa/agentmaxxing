@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import CardCanvas from './CardCanvas.jsx';
-import { SAMPLE } from '../lib/sample.js';
+import { SAMPLE } from '../../lib/sample.js';
 
 // The hero's fanned stack of example cards. The front card changes every few
 // seconds; hovering spreads the stack.

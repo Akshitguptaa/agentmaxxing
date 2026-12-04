@@ -1,4 +1,4 @@
-import { TYPES } from '../lib/stats.js';
+import { TYPES } from '../../lib/stats.js';
 
 const ALL = [...TYPES, { id: 'vibe', name: 'Vibemaxxer', rule: 'No single habit stood out. You just vibed.' }];
 

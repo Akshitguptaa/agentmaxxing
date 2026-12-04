@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { drawCard, setCardFonts, tween } from '../lib/cards.js';
+import { drawCard, setCardFonts, tween } from '../../lib/cards.js';
 import { body, mono, sans } from '../app/fonts.js';
 
 setCardFonts({ sans: sans.style.fontFamily, body: body.style.fontFamily, mono: mono.style.fontFamily });

@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CARD_COUNT, big } from '../lib/cards.js';
-import { cleanHandle, shareUrl } from '../lib/share.js';
+import { CARD_COUNT, big } from '../../lib/cards.js';
+import { cleanHandle, shareUrl } from '../../lib/share.js';
 import CardCanvas from './CardCanvas.jsx';
 import Story from './Story.jsx';
 

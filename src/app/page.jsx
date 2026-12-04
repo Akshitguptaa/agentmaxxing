@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { parserFor } from '../lib/parsers.js';
-import { decode, fromHash } from '../lib/share.js';
-import { LOGIN_RE } from '../lib/publish.js';
-import { SAMPLE } from '../lib/sample.js';
+import { parserFor } from '../../lib/parsers.js';
+import { decode, fromHash } from '../../lib/share.js';
+import { LOGIN_RE } from '../../lib/publish.js';
+import { SAMPLE } from '../../lib/sample.js';
 import Hero from '../components/Hero.jsx';
 import Marquee from '../components/Marquee.jsx';
 import Terminal from '../components/Terminal.jsx';
@@ -90,7 +90,7 @@ export default function Page() {
     }
     setProgress({ files: files.length, done: 0 });
     window.scrollTo({ top: 0 });
-    const worker = new Worker(new URL('../lib/worker.js', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('../../lib/worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => {
       if (e.data.progress != null) setProgress({ files: files.length, done: e.data.progress });
       if (e.data.stats) {

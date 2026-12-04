@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import CardCanvas from './CardCanvas.jsx';
-import { CARD_COUNT } from '../lib/cards.js';
+import { CARD_COUNT } from '../../lib/cards.js';
 
 const TITLES = ['The total', 'Your maxxer type', 'The confessions', 'The split', 'Your year', 'The finale'];
 const DURATION = 5200;

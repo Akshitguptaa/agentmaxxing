@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { parserFor } from '../lib/parsers.js';
+import { parserFor } from '../../lib/parsers.js';
 
 export default function DropZone({ onFiles, error }) {
   const [over, setOver] = useState(false);
