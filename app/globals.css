@@ -364,9 +364,22 @@ kbd { background: var(--ink3); border: 1px solid var(--line2); border-bottom-wid
 .board-other { color: var(--grey); font: 500 14px var(--mono); }
 .board-value { font: 700 22px var(--sans); letter-spacing: -0.02em; text-align: right; min-width: 110px; }
 @media (max-width: 620px) {
-  .top nav > a.nav-board { display: inline; } /* phones: keep the leaderboard */
   .board-list a { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; }
   .board-other { display: none; }
   .board-value { font-size: 18px; min-width: 0; }
   .tabs button { padding: 9px 12px; }
+}
+
+/* Header on phones: logo, Leaderboard and three icons need to fit */
+.top-in { gap: 16px; }
+@media (max-width: 620px) {
+  .top-in { gap: 8px; }
+  .top nav { gap: 2px; }
+  .social { gap: 2px; margin-left: 0; padding-left: 0; border-left: 0; }
+  .social a { width: 32px; }
+}
+.top nav a.nav-board { display: inline-flex; align-items: center; gap: 7px; }
+@media (max-width: 620px) {
+  .top nav > a.nav-board { display: grid; place-items: center; width: 32px; height: 36px; } /* phones: trophy icon only */
+  .nav-board span { display: none; }
 }
