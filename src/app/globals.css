@@ -383,3 +383,14 @@ kbd { background: var(--ink3); border: 1px solid var(--line2); border-bottom-wid
   .top nav > a.nav-board { display: grid; place-items: center; width: 32px; height: 36px; } /* phones: trophy icon only */
   .nav-board span { display: none; }
 }
+
+/* Desktop and laptop: the hero and the agent strip fit on the first screen.
+   Sizes shrink with the screen's height (69px header, ~76px strip below). */
+@media (min-width: 981px) {
+  .hero { min-height: calc(100svh - 69px - 76px); display: flex; align-items: center; padding-top: clamp(16px, 3.5vh, 72px); padding-bottom: clamp(20px, 4.5vh, 88px); }
+  .hero > .wrap { width: 100%; }
+  .hero-copy { gap: clamp(12px, 2.5vh, 28px); }
+  .hero h1 { font-size: clamp(44px, min(5.6vw, 10vh), 86px); }
+  .hero .lede { font-size: clamp(16px, 2.6vh, 19px); line-height: 1.55; }
+  .deck { width: min(100%, calc((100svh - 250px) * 16 / 11)); justify-self: center; }
+}
