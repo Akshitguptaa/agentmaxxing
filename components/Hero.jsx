@@ -49,6 +49,7 @@ export default function Hero() {
             <li>No upload</li>
             <li>No account</li>
             <li>Works offline</li>
+            <li>macOS · Windows · Linux</li>
             <li>Open source</li>
           </ul>
         </div>

@@ -45,7 +45,7 @@ export default function DropZone({ onFiles, error }) {
           <b>Choose a folder</b> or drag it in
         </span>
         <span className="drop-paths">
-          <code>~/.claude</code> <code>~/.codex</code> <code>~/.gemini</code> <code>~/.copilot</code>
+          <code>~/.claude</code> <code>~/.config/claude</code> <code>~/.codex</code> <code>~/.gemini</code> <code>~/.copilot</code>
         </span>
       </label>
       {error && (
@@ -56,8 +56,10 @@ export default function DropZone({ onFiles, error }) {
       <details className="where">
         <summary>Can&apos;t see those folders?</summary>
         <p>
-          They&apos;re hidden. On a Mac press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the picker. On Windows, type{' '}
-          <code>%USERPROFILE%\.claude</code> in the picker&apos;s address bar. Or skip the picker and run <code>npx agentmaxxing</code>.
+          They&apos;re hidden. On a Mac press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the picker. On Linux press <kbd>Ctrl</kbd>{' '}
+          <kbd>H</kbd>, or <kbd>Ctrl</kbd> <kbd>L</kbd> and type <code>~/.claude</code> (newer installs may use{' '}
+          <code>~/.config/claude</code>). On Windows, type <code>%USERPROFILE%\.claude</code> in the picker&apos;s address bar. Or skip
+          the picker and run <code>npx agentmaxxing</code>.
         </p>
       </details>
     </section>

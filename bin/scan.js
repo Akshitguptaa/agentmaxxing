@@ -1,20 +1,27 @@
 // Node-only: find agent log folders on this machine and run the parsers.
 import { createReadStream } from 'node:fs';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, relative, sep } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { MAX_LINE_CHARS, MAX_STREAM_BYTES, PARSERS } from '../lib/parsers.js';
 import { Tally } from '../lib/stats.js';
 
 // Where each agent keeps its logs. The last folder name is kept in the
 // relative path, because the parsers match on it ("projects/", "sessions/"...).
+//
+// Linux: Claude Code may use the XDG folder (~/.config/claude) instead of, or as
+// well as, ~/.claude, and Copilot CLI moves under $XDG_CONFIG_HOME when that is
+// set. Every candidate is listed; scan() skips ones that don't exist and reads a
+// folder only once even when two candidates point at it through a symlink.
 export function roots(env = process.env, home = homedir()) {
+  const xdg = env.XDG_CONFIG_HOME && isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : join(home, '.config');
+  const claude = env.CLAUDE_CONFIG_DIR ? [env.CLAUDE_CONFIG_DIR] : [join(home, '.claude'), join(xdg, 'claude')];
   return {
-    claude: [join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'projects')],
+    claude: claude.map((d) => join(d, 'projects')),
     codex: [join(env.CODEX_HOME || join(home, '.codex'), 'sessions')],
     gemini: [join(home, '.gemini', 'tmp')],
-    copilot: [join(home, '.copilot', 'session-state')],
+    copilot: [join(home, '.copilot', 'session-state'), join(xdg, '.copilot', 'session-state')],
   };
 }
 
@@ -45,15 +52,19 @@ function nodeFile(abs, rel, size) {
   };
 }
 
-export async function scan({ only, year, onProgress } = {}) {
+export async function scan({ only, year, onProgress, env, home } = {}) {
   const tally = new Tally({ year });
   const found = {};
-  const r = roots();
+  const r = roots(env, home);
+  const seen = new Set();
   for (const parser of PARSERS) {
     if (only && !only.includes(parser.id)) continue;
     for (const root of r[parser.id] || []) {
       try {
         if (!(await stat(root)).isDirectory()) continue;
+        const real = await realpath(root);
+        if (seen.has(real)) continue;
+        seen.add(real);
       } catch {
         continue;
       }

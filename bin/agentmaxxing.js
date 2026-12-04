@@ -2,10 +2,11 @@
 // npx agentmaxxing: read local agent logs, show the cards in your browser.
 // Everything stays on this machine: the server listens on 127.0.0.1 only.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGENTS } from '../lib/stats.js';
+import { browserCommand } from './open.js';
 import { scan } from './scan.js';
 import { createApp, loadHeaders } from './serve.js';
 
@@ -20,7 +21,7 @@ Usage: npx agentmaxxing [options]
   --port 4321            port for the local page (default: any free port)
   -h, --help             show this help
 
-Reads logs from ~/.claude, ~/.codex, ~/.gemini and ~/.copilot.
+Reads logs from ~/.claude (or ~/.config/claude), ~/.codex, ~/.gemini and ~/.copilot.
 Nothing is uploaded. The stats hold only counts and model names.`;
 
 function args(argv) {
@@ -79,7 +80,7 @@ if (opts.json) {
 
 for (const [id, n] of Object.entries(stats.files)) say(`  ${AGENTS[id].padEnd(12)} ${n} files${id === 'copilot' ? ' (experimental)' : ''}`);
 if (!Object.keys(stats.files).length) {
-  say('  No agent logs found in ~/.claude, ~/.codex, ~/.gemini or ~/.copilot.\n');
+  say('  No agent logs found in ~/.claude, ~/.config/claude, ~/.codex, ~/.gemini or ~/.copilot.\n');
   process.exit(1);
 }
 say(`\n  ${Math.round(stats.hours)} hrs · ${stats.sessions} sessions · you're a ${stats.type.name}\n`);
@@ -102,11 +103,32 @@ server.listen(opts.port, '127.0.0.1', () => {
 server.on('error', (e) => fail(e.code === 'EADDRINUSE' ? `port ${opts.port} is in use` : e.message));
 
 function openBrowser(url) {
-  const [cmd, argv] =
-    process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  const plan = browserCommand(url, process.platform, process.env, isWsl());
+  if (!plan) {
+    // A Linux box with no screen, usually reached over SSH.
+    const { port } = new URL(url);
+    say(`  No display found. From your own computer run:
+    ssh -N -L ${port}:127.0.0.1:${port} <this-server>
+  then open ${url}
+`);
+    return;
+  }
+  const [cmd, argv] = plan;
   try {
-    spawn(cmd, argv, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+    spawn(cmd, argv, { stdio: 'ignore', detached: true })
+      .on('error', () => say(`  Couldn't start a browser (${cmd}). Open the link above yourself.`))
+      .unref();
   } catch {
     /* the URL is printed above */
+  }
+}
+
+function isWsl() {
+  if (process.platform !== 'linux') return false;
+  if (process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP) return true;
+  try {
+    return /microsoft/i.test(readFileSync('/proc/version', 'utf8'));
+  } catch {
+    return false;
   }
 }

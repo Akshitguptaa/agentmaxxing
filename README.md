@@ -27,12 +27,28 @@ Or open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto
 
 | Agent | Logs read from | Status |
 |-------|----------------|--------|
-| Claude Code | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`) | Checked against real logs |
+| Claude Code | `~/.claude/projects` and `~/.config/claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`) | Checked against real logs |
 | Codex CLI | `~/.codex/sessions` (or `$CODEX_HOME/sessions`) | Built from the documented rollout format; needs a check against a fresh install |
 | Gemini CLI | `~/.gemini/tmp/*/chats` | Built from the saved-chat format; needs a check against a fresh install |
-| Copilot CLI | `~/.copilot/session-state` | Experimental: the format is not confirmed |
+| Copilot CLI | `~/.copilot/session-state` (or under `$XDG_CONFIG_HOME/.copilot`) | Experimental: the format is not confirmed |
 
 Next up: Cursor, Cline / Roo Code, OpenCode, Aider.
+
+## Linux
+
+Works on any Linux with Node 18 or newer, on x86-64 and ARM. CI runs the tests on Ubuntu (Intel and ARM), macOS and Windows.
+
+- **Log folders.** `$XDG_CONFIG_HOME` (default `~/.config`) is searched as well as the home folder. A `~/.claude` that is a symlink to `~/.config/claude` is read once, not twice.
+- **Opening the page.** The CLI uses `$BROWSER` if you set it, otherwise `xdg-open`.
+- **WSL.** The page opens in your Windows browser. Logs from agents you run inside WSL are read from the WSL home folder. For agents you run on the Windows side, run `npx agentmaxxing` from Windows instead.
+- **Servers over SSH.** With no display, the CLI doesn't try to open a browser. It prints a tunnel command instead:
+
+  ```
+  ssh -N -L 4321:127.0.0.1:4321 your-server     # on your own computer
+  npx agentmaxxing --port 4321                  # on the server
+  ```
+
+  Then open http://127.0.0.1:4321/ on your own computer. Use the same port on both ends: the page only answers to `127.0.0.1:<its port>` and `localhost:<its port>`.
 
 ## Options
 
