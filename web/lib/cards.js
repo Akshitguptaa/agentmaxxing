@@ -126,8 +126,8 @@ const CARDS = [
       title = `${s.agents[0].name} was your main.`;
     } else {
       const tot = s.models.reduce((x, m) => x + m.tokens, 0) || 1;
-      parts = s.models.slice(0, 5).map((m) => [m.id, m.tokens / tot]);
-      title = parts.length ? `${prettyModel(parts[0][0])} did the heavy lifting.` : 'No model data found.';
+      parts = s.models.slice(0, 5).map((m) => [prettyModel(m.id), m.tokens / tot]);
+      title = parts.length ? `${parts[0][0]} did the heavy lifting.` : 'No model data found.';
     }
     wrap(ctx, title, 64, 220, W - 128, 76, { family: SANS, weight: 700, size: 68 });
     let x = 64;
