@@ -1,0 +1,31 @@
+{
+  "name": "agentmaxxing",
+  "version": "0.1.0",
+  "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI and Copilot CLI logs on your machine. Nothing is uploaded.",
+  "type": "module",
+  "bin": {
+    "agentmaxxing": "bin/agentmaxxing.js"
+  },
+  "files": [
+    "bin",
+    "web"
+  ],
+  "scripts": {
+    "start": "node bin/agentmaxxing.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "copilot",
+    "ai-agents",
+    "wrapped",
+    "year-in-review"
+  ],
+  "homepage": "https://maxxing.sudolife.in",
+  "private": true
+}

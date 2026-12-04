@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.DS_Store
+# stats you generate from your own logs
+agentmaxxing-stats.json
