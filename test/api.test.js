@@ -5,7 +5,7 @@ import { checkPublishable } from '../lib/publish.js';
 import { handle, withPreview } from '../worker/app.js';
 import { memoryStore } from '../worker/store.js';
 
-const PAGE = '<html><head><title>agentmaxxing</title><meta name="description" content="d"/><meta property="og:title" content="t"/><meta property="og:description" content="d"/><meta property="og:url" content="u"/><meta name="twitter:title" content="t"/></head><body>page</body></html>';
+const PAGE = '<html><head><title>agentmaxxing</title><meta name="description" content="d"/><meta property="og:title" content="t"/><meta property="og:description" content="d"/><meta property="og:url" content="u"/><link rel="canonical" href="https://agentmaxxing.in"/><meta name="robots" content="index, follow"/><meta name="twitter:title" content="t"/></head><body>page</body></html>';
 
 const USERS = { 'tok-alice-0001': { id: 1, login: 'Alice' }, 'tok-bob-000002': { id: 2, login: 'bob' }, 'tok-carol-0003': { id: 3, login: 'carol' } };
 
@@ -163,10 +163,23 @@ test('/u/<login> serves the page with that person in the link preview', async ()
   assert.match(html, /og:title" content="@Alice is a Nightmaxxer"/);
   assert.match(html, /og:url" content="https:\/\/agentmaxxing.in\/u\/Alice"/);
   assert.match(html, /300 hrs with AI agents in 2026/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/agentmaxxing.in\/u\/Alice"/);
+  assert.match(html, /<meta name="robots" content="index, follow"\/>/);
+  assert.equal(html.match(/name="robots"/g).length, 1);
   const missing = await call('GET', '/u/nobody');
   assert.equal(missing.status, 404);
-  assert.match(await missing.text(), /page/, 'still the site, which shows a not-found message');
-  assert.equal(withPreview(PAGE, null), PAGE);
+  const missingHtml = await missing.text();
+  assert.match(missingHtml, /page/, 'still the site, which shows a not-found message');
+  assert.match(missingHtml, /content="noindex, follow"/);
+});
+
+test('an unlisted /u/<login> page is kept out of search engines', async () => {
+  const { call } = setup();
+  await call('POST', '/api/entry', { token: 'tok-bob-000002', body: { stats: stats(50), listed: false } });
+  const html = await (await call('GET', '/u/bob')).text();
+  assert.match(html, /og:title" content="@bob is a/, 'link previews still work');
+  assert.match(html, /<meta name="robots" content="noindex, follow"\/>/);
+  assert.equal(html.match(/name="robots"/g).length, 1);
 });
 
 test('your real stats shape passes the publish checks', async () => {

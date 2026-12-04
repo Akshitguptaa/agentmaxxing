@@ -107,7 +107,9 @@ export async function handle(request, deps) {
         e = await deps.store.get(login.toLowerCase());
       }
       const res = await deps.assets.fetch(new Request(new URL('/', url), { method: 'GET' }));
-      const html = withPreview(await res.text(), e);
+      // Only people on the leaderboard get indexed: an unlisted page is for
+      // whoever has the link, and a missing one is a 404.
+      const html = withPreview(await res.text(), e, !!e?.listed);
       return new Response(request.method === 'HEAD' ? null : html, {
         status: e ? 200 : 404,
         headers: { ...deps.headers, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
@@ -121,7 +123,9 @@ export async function handle(request, deps) {
 }
 
 // Link previews (X, iMessage, Slack) read these tags from the HTML.
-export function withPreview(html, e) {
+export function withPreview(html, e, indexable = true) {
+  const robots = indexable ? 'index, follow' : 'noindex, follow';
+  html = html.replace(/<meta name="robots" content="[^"]*"\/?>/, '').replace('</head>', `<meta name="robots" content="${robots}"/></head>`);
   if (!e) return html;
   const s = e.stats;
   const title = `@${e.login} is a ${s.type.name}`;
@@ -132,7 +136,8 @@ export function withPreview(html, e) {
     .replace(/(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*"/g, `$1${esc(title)}"`)
     .replace(/(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*"/g, `$1${esc(desc)}"`)
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(desc)}"`)
-    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${esc(profileUrl(SITE, e.login))}"`);
+    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${esc(profileUrl(SITE, e.login))}"`)
+    .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${esc(profileUrl(SITE, e.login))}"`);
 }
 
 async function readLimited(request, max) {
