@@ -1,122 +1,59 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { parserFor } from '../lib/parsers.js';
+import { useState } from 'react';
+import Deck from './Deck.jsx';
 
-export default function Hero({ onFiles, error }) {
-  const [copied, setCopied] = useState('Copy');
-  const [over, setOver] = useState(false);
-  const input = useRef(null);
+export default function Hero() {
+  const [copied, setCopied] = useState(false);
 
   async function copyCmd() {
     try {
       await navigator.clipboard.writeText('npx agentmaxxing');
-      setCopied('Copied');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied('Select it');
+      /* the command is visible to select by hand */
     }
-    setTimeout(() => setCopied('Copy'), 2000);
-  }
-
-  function picked(e) {
-    onFiles([...e.target.files].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
-    e.target.value = '';
-  }
-
-  async function dropped(e) {
-    e.preventDefault();
-    setOver(false);
-    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-    const files = [];
-    for (const entry of entries) await collect(entry, '', files);
-    onFiles(files);
   }
 
   return (
-    <section className="wrap hero">
-      <p className="pill">
-        <span className="dot" />
-        2026 edition · runs 100% on your machine
-      </p>
-      <h1>Your 2026, agentmaxxed.</h1>
-      <p className="lede">
-        Claude Code, Codex, Gemini CLI and Copilot CLI already keep logs on your laptop. This turns them into cards worth
-        posting. Nothing is uploaded.
-      </p>
-
-      <div className="ways">
-        <div className="way">
-          <h2>Run one command</h2>
-          <div className="cmd">
-            <code>npx agentmaxxing</code>
-            <button type="button" className="btn lime" onClick={copyCmd}>
-              {copied}
+    <section className="hero">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="pill">
+            <span className="dot" />
+            2026 edition · runs 100% on your machine
+          </p>
+          <h1>
+            Your 2026,
+            <br />
+            <span className="hl">agentmaxxed.</span>
+          </h1>
+          <p className="lede">
+            Every hour you spent with Claude Code, Codex, Gemini CLI and Copilot CLI, turned into six cards worth posting. Read
+            from the logs already on your laptop. Nothing is uploaded.
+          </p>
+          <div className="cta">
+            <button type="button" className="cmd" onClick={copyCmd} aria-label="Copy the command npx agentmaxxing">
+              <span className="cmd-prompt" aria-hidden="true">
+                $
+              </span>
+              <code>npx agentmaxxing</code>
+              <span className="cmd-copy">{copied ? 'Copied' : 'Copy'}</span>
             </button>
+            <a className="btn ghost big" href="#drop">
+              Drop your logs instead
+            </a>
           </div>
-          <p className="hint">Finds every agent&apos;s logs and opens your cards in your browser.</p>
+          <ul className="trust">
+            <li>No upload</li>
+            <li>No account</li>
+            <li>Works offline</li>
+            <li>Open source</li>
+          </ul>
         </div>
-
-        <div className="way">
-          <h2>Or drop a log folder</h2>
-          <label
-            className={'drop' + (over ? ' over' : '')}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={dropped}
-          >
-            <input ref={input} type="file" multiple webkitdirectory="" directory="" onChange={picked} />
-            <span>
-              <b>Choose folder</b> or drop it here
-            </span>
-            <span className="hint">Your browser reads it. Nothing is sent anywhere.</span>
-          </label>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <details className="where">
-            <summary>Where are my logs?</summary>
-            <ul>
-              <li>
-                <b>Claude Code</b> <code>~/.claude</code>
-              </li>
-              <li>
-                <b>Codex CLI</b> <code>~/.codex</code>
-              </li>
-              <li>
-                <b>Gemini CLI</b> <code>~/.gemini</code>
-              </li>
-              <li>
-                <b>Copilot CLI</b> <code>~/.copilot</code> <i>(experimental)</i>
-              </li>
-            </ul>
-            <p>
-              These folders are hidden. On a Mac press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the picker to show
-              them. On Windows, type <code>%USERPROFILE%\.claude</code> in the picker&apos;s address bar.
-            </p>
-          </details>
-        </div>
+        <Deck />
       </div>
     </section>
   );
-}
-
-// Walk a dropped folder, keeping only files a parser wants.
-async function collect(entry, prefix, out) {
-  const path = prefix + entry.name;
-  if (entry.isFile) {
-    if (!parserFor(path)) return;
-    out.push({ file: await new Promise((res, rej) => entry.file(res, rej)), path });
-  } else if (entry.isDirectory) {
-    const reader = entry.createReader();
-    for (;;) {
-      const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
-      if (!batch.length) break;
-      for (const child of batch) await collect(child, path + '/', out);
-    }
-  }
 }

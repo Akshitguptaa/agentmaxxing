@@ -1,4 +1,5 @@
 import './globals.css';
+import { fontVars } from './fonts.js';
 
 const title = 'agentmaxxing: your 2026 with AI agents';
 const description =
@@ -30,7 +31,7 @@ export const viewport = { themeColor: '#0E0E10', colorScheme: 'dark' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVars}>
       <body>{children}</body>
     </html>
   );

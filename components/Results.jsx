@@ -1,22 +1,26 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { CARD_COUNT, big, drawCard } from '../lib/cards.js';
+import { useCallback, useRef, useState } from 'react';
+import { CARD_COUNT, big } from '../lib/cards.js';
 import { cleanHandle, shareUrl } from '../lib/share.js';
+import CardCanvas from './CardCanvas.jsx';
+import Story from './Story.jsx';
 
 const blobOf = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 export default function Results({ stats, friend }) {
   const [handle, setHandle] = useState('');
   const [toast, setToast] = useState('');
+  const [story, setStory] = useState(stats.hours > 0);
   const canvases = useRef([]);
   const timer = useRef(0);
 
   const clean = cleanHandle(handle);
-
-  useEffect(() => {
-    canvases.current.forEach((c, i) => c && drawCard(c, i, stats, { handle: clean, friend }));
-  }, [stats, friend, clean]);
+  const closeStory = useCallback(() => {
+    setStory(false);
+    window.scrollTo({ top: 0 });
+  }, []);
 
   function say(msg) {
     setToast(msg);
@@ -39,7 +43,7 @@ export default function Results({ stats, friend }) {
       say('Card copied. Paste it into your post.');
       return true;
     } catch {
-      say('Your browser blocked copying images. Use Download PNG instead.');
+      say('Your browser blocked copying images. Use Download instead.');
       return false;
     }
   }
@@ -56,7 +60,7 @@ export default function Results({ stats, friend }) {
   async function post() {
     const copied = await copyImage(1);
     const year = stats.year === 'all' ? '' : stats.year + ', ';
-    const text = `My ${year}agentmaxxed: ${Math.round(stats.hours).toLocaleString('en-US')} hrs with AI agents, ${big(stats.tokens.total)} tokens. I'm a ${stats.type.name}.\n\nYours:`;
+    const text = `My ${year}agentmaxxed: ${fmt(stats.hours)} hrs with AI agents, ${big(stats.tokens.total)} tokens. I'm a ${stats.type.name}.\n\nYours:`;
     const intent = new URL('https://x.com/intent/post');
     intent.searchParams.set('text', text);
     intent.searchParams.set('url', shareUrl(stats, clean));
@@ -65,31 +69,54 @@ export default function Results({ stats, friend }) {
   }
 
   const found = Object.entries(stats.files || {})
-    .map(([id, n]) => `${(stats.agents.find((a) => a.id === id) || {}).name || id}: ${n} files`)
+    .map(([id, n]) => `${(stats.agents.find((a) => a.id === id) || {}).name || id} ${fmt(n)} files`)
     .join(' · ');
-  const range = stats.range ? `${stats.range.from} to ${stats.range.to}` : 'no activity';
+  const range = stats.range ? `${stats.range.from} → ${stats.range.to}` : 'no activity';
 
   if (!stats.hours) {
     return (
-      <section className="wrap results">
-        <h1>No agent activity found for {String(stats.year)}</h1>
-        <p className="hint">
-          {found || 'no logs'} · {range}
+      <section className="wrap results empty">
+        <p className="eyebrow">Nothing yet</p>
+        <h1>No agent activity found for {String(stats.year)}.</h1>
+        <p className="lede">
+          {found || 'No logs'} · {range}. Try <code>npx agentmaxxing --year all</code>, or drop a different folder.
         </p>
       </section>
     );
   }
 
+  const facts = [
+    [fmt(stats.hours), 'hours'],
+    [big(stats.tokens.total), 'tokens'],
+    [fmt(stats.sessions), 'sessions'],
+    [fmt(stats.longestStreak), 'day streak'],
+  ];
+
   return (
-    <section className="wrap results">
-      <div className="results-head">
-        <div>
-          <h1>You&apos;re a {stats.type.name}.</h1>
-          <p className="hint">
-            {found || 'no logs'} · {range}
-          </p>
+    <>
+      {story && <Story stats={stats} friend={friend} onDone={closeStory} />}
+      <section className="wrap results">
+        <div className="results-head">
+          <div>
+            <p className="eyebrow">Your {stats.year === 'all' ? 'all-time' : stats.year} · {range}</p>
+            <h1>
+              You&apos;re a <span className="hl">{stats.type.name}</span>.
+            </h1>
+            <ul className="facts">
+              {facts.map(([n, l]) => (
+                <li key={l}>
+                  <b>{n}</b>
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button type="button" className="btn ghost" onClick={() => setStory(true)}>
+            ▶ Replay story
+          </button>
         </div>
-        <div className="actions">
+
+        <div className="share-bar">
           <label className="handle">
             <span>@</span>
             <input
@@ -102,32 +129,35 @@ export default function Results({ stats, friend }) {
               onChange={(e) => setHandle(e.target.value)}
             />
           </label>
-          <button type="button" className="btn lime" onClick={post}>
+          <button type="button" className="btn lime big" onClick={post}>
             Post on X
           </button>
-          <button type="button" className="btn" onClick={copyLink}>
+          <button type="button" className="btn big" onClick={copyLink}>
             Copy share link
           </button>
+          <p className="toast" role="status" aria-live="polite">
+            {toast}
+          </p>
         </div>
-      </div>
-      <p className="toast" role="status" aria-live="polite">
-        {toast}
-      </p>
-      <div className="cards">
-        {Array.from({ length: CARD_COUNT }, (_, i) => (
-          <figure className="card" key={i}>
-            <canvas ref={(el) => (canvases.current[i] = el)} role="img" aria-label={`Share card ${i + 1} of ${CARD_COUNT}`} />
-            <div className="row">
-              <button type="button" className="btn" onClick={() => download(i)}>
-                Download PNG
-              </button>
-              <button type="button" className="btn" onClick={() => copyImage(i)}>
-                Copy image
-              </button>
-            </div>
-          </figure>
-        ))}
-      </div>
-    </section>
+
+        <div className="cards">
+          {Array.from({ length: CARD_COUNT }, (_, i) => (
+            <figure className="card" key={i}>
+              <CardCanvas ref={(el) => (canvases.current[i] = el)} index={i} stats={stats} handle={clean} friend={friend} label={`Share card ${i + 1} of ${CARD_COUNT}`} />
+              <figcaption>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                <button type="button" className="btn small" onClick={() => copyImage(i)}>
+                  Copy
+                </button>
+                <button type="button" className="btn small" onClick={() => download(i)}>
+                  Download
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="hint">Read from {found || 'no logs'}. Nothing was uploaded.</p>
+      </section>
+    </>
   );
 }
