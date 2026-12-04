@@ -9,11 +9,20 @@ import { AGENTS } from '../lib/stats.js';
 import { browserCommand } from './open.js';
 import { scan } from './scan.js';
 import { createApp, loadHeaders } from './serve.js';
+import { logout, publishOrShare, unpublish } from './remote.js';
 
 const HELP = `agentmaxxing: your year with AI coding agents, as cards worth posting
 
-Usage: npx agentmaxxing [options]
+Usage: npx agentmaxxing [command] [options]
 
+Commands:
+  (none)                 read your logs and open your cards in the browser
+  share                  get a public link to your cards (log in with GitHub)
+  publish                join the public leaderboard, and get the link too
+  unpublish              take your link and leaderboard entry down
+  logout                 forget your saved GitHub login
+
+Options:
   --only claude,codex    only these agents (claude, codex, gemini, copilot)
   --year 2026|all        which year to count (default: this year)
   --json                 print the stats as JSON and exit (no browser)
@@ -21,8 +30,13 @@ Usage: npx agentmaxxing [options]
   --port 4321            port for the local page (default: any free port)
   -h, --help             show this help
 
+  -y, --yes              don't ask before sharing or publishing
+
 Reads logs from ~/.claude (or ~/.config/claude), ~/.codex, ~/.gemini and ~/.copilot.
-Nothing is uploaded. The stats hold only counts and model names.`;
+Nothing is uploaded unless you run share or publish, which send only the
+numbers on your cards. Prompts, code and file names never leave your computer.`;
+
+const COMMANDS = ['share', 'publish', 'unpublish', 'logout'];
 
 function args(argv) {
   const o = { year: new Date().getFullYear(), open: true, port: 0 };
@@ -33,7 +47,9 @@ function args(argv) {
       if (v === undefined) fail(`${a} needs a value`);
       return v;
     };
-    if (a === '-h' || a === '--help') o.help = true;
+    if (i === 0 && COMMANDS.includes(a)) o.command = a;
+    else if (a === '-h' || a === '--help') o.help = true;
+    else if (a === '-y' || a === '--yes') o.yes = true;
     else if (a === '--json') o.json = true;
     else if (a === '--no-open') o.open = false;
     else if (a.startsWith('--only')) o.only = val().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -56,6 +72,16 @@ function fail(msg) {
   process.exit(1);
 }
 
+// Network commands: turn errors into one readable line.
+async function run(fn) {
+  try {
+    await fn();
+  } catch (e) {
+    const offline = e && (e.cause?.code === 'ENOTFOUND' || e.cause?.code === 'ECONNREFUSED' || e.cause?.code === 'ETIMEDOUT');
+    fail(offline ? "couldn't reach agentmaxxing.in or github.com. Check your connection." : (e && e.message) || String(e));
+  }
+}
+
 if (Number(process.versions.node.split('.')[0]) < 20) {
   fail(`needs Node 20 or newer, and this is Node ${process.versions.node}. Get it from https://nodejs.org`);
 }
@@ -68,6 +94,17 @@ if (opts.help) {
 
 const tty = process.stderr.isTTY && !opts.json;
 const say = (s) => !opts.json && console.error(s);
+const ctx = { yes: opts.yes, say, fail, openBrowser: (url) => opts.open && openBrowser(url) };
+
+if (opts.command === 'logout') {
+  await logout(ctx);
+  process.exit(0);
+}
+if (opts.command === 'unpublish') {
+  await run(() => unpublish(ctx));
+  process.exit(0);
+}
+
 say('\n  agentmaxxing · reading your agent logs on this machine\n');
 
 const stats = await scan({
@@ -89,6 +126,11 @@ if (!Object.keys(stats.files).length) {
 }
 say(`\n  ${Math.round(stats.hours)} hrs · ${stats.sessions} sessions · you're a ${stats.type.name}\n`);
 
+if (opts.command === 'share' || opts.command === 'publish') {
+  await run(() => publishOrShare(stats, { ...ctx, listed: opts.command === 'publish' }));
+  process.exit(0);
+}
+
 // ---- local page --------------------------------------------------------------
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'out');
 if (!existsSync(join(OUT, 'index.html'))) {
@@ -101,6 +143,9 @@ server.listen(opts.port, '127.0.0.1', () => {
   server.setPort(port);
   const url = `http://127.0.0.1:${port}/`;
   say(`  Your cards: ${url}`);
+  say('  That link only works on this computer. To share yours:');
+  say('    npx agentmaxxing share      a public link to your cards');
+  say('    npx agentmaxxing publish    the same, plus the leaderboard');
   say('  Press Ctrl+C to stop.\n');
   if (opts.open) openBrowser(url);
 });

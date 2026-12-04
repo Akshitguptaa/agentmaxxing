@@ -1,15 +1,31 @@
-// Cloudflare deploy config: a Worker that only serves the static files in out/.
-// There is no "main" script on purpose. With no Worker code, every request is a
-// static asset request, which Cloudflare serves free and without a daily limit.
-// Don't add "main" or "run_worker_first" without reading the free-plan limits.
+// Cloudflare deploy config: the static site in out/, plus a small Worker for
+// the leaderboard API.
+//
+// Static files are served free and without a daily limit. The Worker runs only
+// for /api/* and /u/<name> (see run_worker_first), and those requests count
+// toward the free plan's 100,000 Worker requests a day. Keep it that way: don't
+// send other paths to the Worker.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "agentmaxxing",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/u/*"]
   },
+  // The leaderboard database. Create it in the dashboard (Storage & Databases →
+  // D1 → Create, name "agentmaxxing") and paste its ID here. The tables are
+  // created on first use.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "agentmaxxing",
+      "database_id": "23904c69-601c-4ece-9563-600e9b87f0a4"
+    }
+  ],
   // Serve on agentmaxxing.in (set up in the dashboard), not on *.workers.dev.
   "workers_dev": false,
   "preview_urls": false

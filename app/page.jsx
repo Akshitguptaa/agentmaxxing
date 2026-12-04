@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { parserFor } from '../lib/parsers.js';
-import { fromHash } from '../lib/share.js';
+import { decode, fromHash } from '../lib/share.js';
+import { LOGIN_RE } from '../lib/publish.js';
 import { SAMPLE } from '../lib/sample.js';
 import Hero from '../components/Hero.jsx';
 import Marquee from '../components/Marquee.jsx';
@@ -12,8 +13,7 @@ import Types from '../components/Types.jsx';
 import Results from '../components/Results.jsx';
 import Privacy from '../components/Privacy.jsx';
 import CardCanvas from '../components/CardCanvas.jsx';
-import Logo from '../components/Logo.jsx';
-import { MadeBy, SocialIcons } from '../components/Social.jsx';
+import { Footer, Header } from '../components/Chrome.jsx';
 
 const YEAR = new Date().getFullYear();
 
@@ -26,23 +26,59 @@ const CARDS = [
   ['06', 'You vs. a friend', 'Open a friend’s link and get a head-to-head card.'],
 ];
 
+const isLocal = () => ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+const profileLogin = () => {
+  const m = /^\/u\/([^/]+)\/?$/.exec(window.location.pathname);
+  return m && LOGIN_RE.test(m[1]) ? m[1] : m ? '' : null;
+};
+
 export default function Page() {
-  const [stats, setStats] = useState(null);
-  const [friend, setFriend] = useState(null);
+  const [stats, setStats] = useState(null); // your own
+  const [friend, setFriend] = useState(null); // from a #s= link
+  const [viewing, setViewing] = useState(null); // someone else's: { stats, viewer }
+  const [missing, setMissing] = useState(''); // a /u/ profile that isn't there
+  const [makeOwn, setMakeOwn] = useState(false); // left their cards to make yours
   const [progress, setProgress] = useState(null); // null, or { files, done }
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // A friend's share link: untrusted, cleaned by fromHash() before use.
-    setFriend(fromHash(window.location.hash));
     // Stats from the CLI, only when the page is served by `npx agentmaxxing`.
-    const h = window.location.hostname;
-    if (h === '127.0.0.1' || h === 'localhost') {
+    if (isLocal()) {
       fetch('/stats.json', { cache: 'no-store', credentials: 'omit' })
         .then((r) => (r.ok ? r.json() : null))
         .then((s) => s && setStats(s))
         .catch(() => {});
     }
+
+    // agentmaxxing.in/u/<login>: a published profile.
+    const login = profileLogin();
+    if (login !== null) {
+      if (!login) return setMissing('that name');
+      fetch(`/api/u/${login}`, { credentials: 'omit' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const s = d && decode(d.stats);
+          if (!s) return setMissing('@' + login);
+          setFriend(s);
+          document.title = `@${d.login} is a ${s.type.name} · agentmaxxing`;
+          setViewing({ stats: s, viewer: { login: d.login, rank: d.rank, url: d.url } });
+        })
+        .catch(() => setMissing('@' + login));
+      return;
+    }
+
+    // A #s= link: untrusted, cleaned by fromHash() before use. Re-read when
+    // a new link is pasted into a tab that is already open.
+    const readHash = () => {
+      const f = fromHash(window.location.hash);
+      setFriend(f);
+      setViewing(f ? { stats: f, viewer: { url: window.location.href } } : null);
+      setMakeOwn(false);
+      if (f) window.scrollTo({ top: 0 });
+    };
+    readHash();
+    window.addEventListener('hashchange', readHash);
+    return () => window.removeEventListener('hashchange', readHash);
   }, []);
 
   const run = useCallback((all) => {
@@ -72,32 +108,27 @@ export default function Page() {
     worker.postMessage({ files, year: YEAR });
   }, []);
 
-  const landing = !stats && !progress;
+  const makeYours = useCallback(() => {
+    setMakeOwn(true);
+    setTimeout(() => document.getElementById('drop')?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }, []);
+
+  // Your own cards win; then someone else's; then the landing page.
+  const theirs = !stats && !progress && !makeOwn && viewing;
+  const landing = !stats && !progress && !theirs && !missing;
 
   return (
     <>
-      <header className="top">
-        <div className="wrap top-in">
-          <a className="logo" href="/">
-            <Logo />
-            agentmaxxing
-          </a>
-          <nav>
-            {landing && <a href="#how">How it works</a>}
-            {landing && <a href="#types">Types</a>}
-            <a href="#privacy">Privacy</a>
-            <SocialIcons />
-          </nav>
-        </div>
-      </header>
+      <Header links={landing ? [['#how', 'How it works'], ['#types', 'Types'], ['#privacy', 'Privacy']] : [['#privacy', 'Privacy']]} />
 
       <main>
-        {friend && (
+        {friend && (stats || landing) && (
           <section className="wrap friend">
             <span className="friend-badge">VS</span>
             <p>
               <b>{friend.handle ? '@' + friend.handle : 'A friend'}</b> is a <b className="hl">{friend.type.name}</b> with{' '}
-              <b>{Math.round(friend.hours).toLocaleString('en-US')}</b> hours. Make yours and get a head-to-head card.
+              <b>{Math.round(friend.hours).toLocaleString('en-US')}</b> hours.{' '}
+              {stats ? 'Your last card is the head-to-head.' : 'Make yours and get a head-to-head card.'}
             </p>
           </section>
         )}
@@ -105,6 +136,19 @@ export default function Page() {
         {progress && <Progress {...progress} />}
 
         {stats && <Results stats={stats} friend={friend} />}
+
+        {theirs && <Results key={viewing.viewer.url} stats={viewing.stats} viewer={viewing.viewer} onMakeYours={makeYours} />}
+
+        {missing && !stats && (
+          <section className="wrap results empty">
+            <p className="eyebrow">Not found</p>
+            <h1>No cards for {missing} yet.</h1>
+            <p className="lede">
+              They may have taken them down, or not shared them. Make your own with <code>npx agentmaxxing</code>, or see the{' '}
+              <a href="/leaderboard">leaderboard</a>.
+            </p>
+          </section>
+        )}
 
         {landing && (
           <>
@@ -140,7 +184,8 @@ export default function Page() {
                     <b>It counts.</b> Hours, tokens, tool calls, streaks. Prompts are read once for a few phrases, then thrown away.
                   </li>
                   <li>
-                    <b>You post.</b> Your cards open on <code>127.0.0.1</code>. Pick one and share it, or don&apos;t.
+                    <b>You post.</b> Your cards open on <code>127.0.0.1</code>. Post them on X, or run{' '}
+                    <code>npx agentmaxxing publish</code> for a link and a spot on the leaderboard.
                   </li>
                 </ol>
               </div>
@@ -169,16 +214,7 @@ export default function Page() {
         )}
       </main>
 
-      <footer className="foot">
-        <div className="wrap foot-in">
-          <span className="logo small">
-            <Logo size={20} />
-            agentmaxxing.in
-          </span>
-          <MadeBy />
-          <span>Not affiliated with Anthropic, OpenAI, Google or GitHub.</span>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

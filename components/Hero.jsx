@@ -31,7 +31,7 @@ export default function Hero() {
           </h1>
           <p className="lede">
             Every hour you spent with Claude Code, Codex, Gemini CLI and Copilot CLI, turned into six cards worth posting. Read
-            from the logs already on your laptop. Nothing is uploaded.
+            from the logs already on your laptop. Nothing is uploaded unless you choose to share.
           </p>
           <div className="cta">
             <button type="button" className="cmd" onClick={copyCmd} aria-label="Copy the command npx agentmaxxing">
@@ -46,8 +46,8 @@ export default function Hero() {
             </a>
           </div>
           <ul className="trust">
-            <li>No upload</li>
-            <li>No account</li>
+            <li>No upload unless you share</li>
+            <li>No account needed</li>
             <li>Works offline</li>
             <li>macOS · Windows · Linux</li>
             <li>Open source</li>

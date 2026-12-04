@@ -4,13 +4,32 @@
 
 Claude Code, Codex CLI, Gemini CLI and Copilot CLI already keep logs on your laptop. agentmaxxing reads them on your machine and turns them into share cards sized for X: hours, tokens, tool calls, your maxxer type, your confessions ("fix it" ×412), and a heatmap of your year.
 
-Nothing is uploaded. There is no server, no account and no analytics.
+Nothing is uploaded unless you run `share` or `publish`. No account needed, and no analytics.
 
 ```sh
 npx agentmaxxing
 ```
 
 Or open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto the page. Your browser reads it.
+
+## Share your cards, join the leaderboard
+
+The page `npx agentmaxxing` opens lives on `127.0.0.1`, so only you can see it. To share:
+
+```sh
+npx agentmaxxing share       # a public link: agentmaxxing.in/u/<your GitHub username>
+npx agentmaxxing publish     # the same link, plus a spot on agentmaxxing.in/leaderboard
+npx agentmaxxing unpublish   # take both down
+npx agentmaxxing logout      # forget the GitHub login saved on this computer
+```
+
+The first time, you log in with GitHub in your browser (a one-time code, no password typed in the terminal). It asks for no permissions: it only shows your username. Before anything is sent, the CLI prints exactly what will be public and asks you to confirm.
+
+What is sent: the numbers on your cards (hours, tokens, cost, sessions, streaks, the heatmap, phrase counts, agent and model names, your type). Never sent: prompts, code, file names, folder paths, repo names. Your GitHub token is checked with GitHub once per request and never stored by the site.
+
+The leaderboard ranks one calendar year by hours, tokens or API cost. Stats are self-reported, so the site checks they are possible (no more hours than the year has, for example) but can't prove them.
+
+On the cards page, tick up to four cards and press **Post on X**. On a phone the cards are attached to the post; on a computer they are saved and X opens so you can drag them in.
 
 ## The six cards
 
@@ -66,13 +85,16 @@ Works on any Linux with Node 20 or newer, on x86-64 and ARM. CI runs the tests o
 ## Options
 
 ```
-npx agentmaxxing [options]
+npx agentmaxxing [command] [options]
+
+  commands: share, publish, unpublish, logout (see above)
 
   --only claude,codex    only these agents (claude, codex, gemini, copilot)
   --year 2026|all        which year to count (default: this year)
   --json                 print the stats as JSON and exit (no browser)
   --no-open              start the page but don't open a browser
   --port 4321            port for the local page (default: any free port)
+  -y, --yes              don't ask before sharing or publishing
 ```
 
 ## Privacy
@@ -81,7 +103,7 @@ Agent logs hold prompts, code and sometimes secrets, so the design keeps them on
 
 - **Parsing happens locally**: in Node for the CLI, in a Web Worker for folder drops.
 - **The stats hold only numbers, dates, model names and fixed labels.** Prompt and reply text is matched against a fixed list of phrases as it is read, then dropped. Folder paths, project names, branch names and tool names are never output.
-- **The page makes no network requests after it loads.** Its Content Security Policy blocks them.
+- **Making your cards needs no network.** The page's Content Security Policy allows requests to its own site only, which it uses just for the leaderboard and shared profiles.
 - **The CLI's page listens on 127.0.0.1 only.**
 - **Share links put the numbers after the `#`.** Browsers never send that part of a URL to a server. A friend's link is treated as untrusted input and rebuilt field by field before it is drawn.
 - `test/parsers.test.js` plants fake keys, paths and repo names in sample logs and fails if any of them reach the stats or a share link.
@@ -107,21 +129,27 @@ npm start                      # the CLI, against your own logs
 npm run dev                    # Next.js dev server for working on the UI
 ```
 
-The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out/`, with no server code. The CLI and the browser share the same plain-JS logic in `lib/`.
+The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out/`. The only server code is the small Worker in `worker/`. The CLI and the browser share the same plain-JS logic in `lib/`.
 
 - `lib/parsers.js`: one parser per agent
 - `lib/stats.js`: counting and the maxxer types
 - `lib/cards.js`: the six cards, drawn on a 1200×675 canvas
 - `lib/share.js`: share links and friend comparisons
+- `lib/publish.js`: what a published profile holds, and the checks it must pass
+- `worker/`: the Cloudflare Worker behind `/api/*` and `/u/<name>` (D1 database)
 - `lib/worker.js`: runs the parsers in the browser for folder drops
 - `app/`, `components/`: the Next.js UI
-- `bin/`: the CLI, the folder scanner and the local server
+- `bin/`: the CLI, the folder scanner, the local server, and the GitHub login (`github.js`, `remote.js`)
 - `scripts/postbuild.mjs`: hashes inline scripts into a strict Content Security Policy and writes `out/_headers`
 - `scripts/make-og.py`: draws `public/og.png`, the link preview image
 
 ## Hosting
 
-`out/` is a static site. On Cloudflare Pages, set the build command to `npm run build` and the output folder to `out`. `out/_headers` gives the site its security headers.
+Cloudflare Workers, set up by `wrangler.jsonc`: build with `npm run build`, deploy with `npx wrangler deploy`. Static files are served directly (free, no daily limit). The Worker runs only for `/api/*` and `/u/<name>`, and stores published profiles in a D1 database whose ID goes in `wrangler.jsonc`. The CLI's GitHub login uses an OAuth App with Device Flow turned on; its client ID is in `bin/github.js`.
+
+## Support
+
+If agentmaxxing made you laugh at your own stats, you can [buy me a coffee](https://buymeacoffee.com/sudolyf).
 
 ## License
 
