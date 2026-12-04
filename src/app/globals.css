@@ -435,3 +435,16 @@ kbd { background: var(--ink3); border: 1px solid var(--line2); border-bottom-wid
   .sp-grid { grid-template-columns: 1fr; }
   .sp-grid .sp-tile.open:nth-child(n + 3) { display: none; } /* two open slots are enough on a phone */
 }
+
+/* 404 */
+.nf { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 72px; padding-bottom: 88px; min-height: 72vh; }
+.nf-copy { display: flex; flex-direction: column; gap: 24px; }
+.nf h1 { font: 700 clamp(40px, 5vw, 72px)/0.98 var(--sans); letter-spacing: -0.05em; }
+.nf-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.nf-term pre { min-height: 0; }
+.nf-err { color: var(--orange); }
+.nf-dim { color: var(--grey); }
+.nf-caret { display: inline-block; width: 9px; height: 18px; margin-left: 6px; vertical-align: -3px; background: var(--lime); animation: nf-blink 1s steps(1) infinite; }
+@keyframes nf-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nf-caret { animation: none; } }
+@media (max-width: 860px) { .nf { grid-template-columns: 1fr; padding-top: 40px; gap: 32px; } }
