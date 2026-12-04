@@ -57,27 +57,42 @@ Agent logs hold prompts, code and sometimes secrets, so the design keeps them on
 - **Share links put the numbers after the `#`.** Browsers never send that part of a URL to a server. A friend's link is treated as untrusted input and rebuilt field by field before it is drawn.
 - `test/parsers.test.js` plants fake keys, paths and repo names in sample logs and fails if any of them reach the stats or a share link.
 
+See [SECURITY.md](SECURITY.md) for the full list of defences and how to report a problem.
+
 ## How the numbers are counted
 
 - **Hours**: minutes with any agent activity. A gap of up to 15 minutes between events counts in full; longer gaps count as one minute. Parallel sessions are not double-counted.
 - **Tokens**: input, output, cache reads and cache writes. Claude Code logs the same message on several lines, so usage is counted once per message id.
-- **Cost**: Claude models only, at API list prices (`web/lib/prices.js`). If you pay for a subscription you paid less, and the card says so.
+- **Cost**: Claude models only, at API list prices (`lib/prices.js`). If you pay for a subscription you paid less, and the card says so.
 - **Prompts**: things you typed. Tool results, slash-command echoes, system reminders and subagent prompts are skipped.
 
 ## Development
 
+Needs Node 20.9 or newer to build (the published CLI runs on Node 18+).
+
 ```sh
-npm test                       # parser and privacy tests
-node bin/agentmaxxing.js       # run against your own logs
+npm install
+npm test                       # parser, privacy and local-server security tests
+npm run build                  # Next.js static export to out/, then locks it down (scripts/postbuild.mjs)
+npm start                      # the CLI, against your own logs
+npm run dev                    # Next.js dev server for working on the UI
 ```
 
-No dependencies and no build step: `web/` is a static site, and the CLI imports the same parser and stats files from `web/lib/`.
+The UI is a Next.js app built as a static export: plain HTML, JS and CSS in `out/`, with no server code. The CLI and the browser share the same plain-JS logic in `lib/`.
 
-- `web/lib/parsers.js`: one parser per agent
-- `web/lib/stats.js`: counting and the maxxer types
-- `web/lib/cards.js`: the six cards, drawn on a 1200×675 canvas
-- `web/lib/share.js`: share links and friend comparisons
-- `bin/`: the CLI and the folder scanner
+- `lib/parsers.js`: one parser per agent
+- `lib/stats.js`: counting and the maxxer types
+- `lib/cards.js`: the six cards, drawn on a 1200×675 canvas
+- `lib/share.js`: share links and friend comparisons
+- `lib/worker.js`: runs the parsers in the browser for folder drops
+- `app/`, `components/`: the Next.js UI
+- `bin/`: the CLI, the folder scanner and the local server
+- `scripts/postbuild.mjs`: hashes inline scripts into a strict Content Security Policy and writes `out/_headers`
+- `scripts/make-og.py`: draws `public/og.png`, the link preview image
+
+## Hosting
+
+`out/` is a static site. On Cloudflare Pages, set the build command to `npm run build` and the output folder to `out`. `out/_headers` gives the site its security headers.
 
 ## License
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { claude, codex, gemini, parserFor } from '../web/lib/parsers.js';
-import { decode, encode } from '../web/lib/share.js';
-import { Tally } from '../web/lib/stats.js';
+import { claude, codex, gemini, parserFor } from '../lib/parsers.js';
+import { decode, encode } from '../lib/share.js';
+import { Tally } from '../lib/stats.js';
 
 // Strings that must never reach the stats or a share link.
 const SECRETS = ['sk-ant-api03-TOPSECRETKEY', 'ghp_SECRETTOKEN999', 'secretuser', 'topsecret-repo', 'hush-branch', 'mcp__acme_private__deploy', 'customer-db'];
@@ -116,7 +116,8 @@ test('events outside the year are ignored', async () => {
 test('a hostile share link is cleaned', () => {
   const d = decode({ v: 1, hours: '1e99', type: { name: '<img src=x onerror=alert(1)>' }, handle: '<script>', heat: '0123<b>9', agents: [{ name: 'a'.repeat(500) }] });
   assert.equal(d.hours, 1e15);
-  assert.ok(!d.type.name.includes('<'));
+  assert.equal(d.type.name, 'Vibemaxxer');
+  assert.equal(decode({ v: 1, type: { id: 'night', name: 'anything' } }).type.name, 'Nightmaxxer');
   assert.equal(d.handle, 'script');
   assert.equal(d.heat, '0123');
   assert.ok(d.agents[0].name.length <= 24);

@@ -2,12 +2,12 @@
 // npx agentmaxxing: read local agent logs, show the cards in your browser.
 // Everything stays on this machine: the server listens on 127.0.0.1 only.
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { dirname, extname, join, normalize, sep } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGENTS } from '../web/lib/stats.js';
+import { AGENTS } from '../lib/stats.js';
 import { scan } from './scan.js';
+import { createApp, loadHeaders } from './serve.js';
 
 const HELP = `agentmaxxing: your year with AI coding agents, as cards worth posting
 
@@ -40,7 +40,10 @@ function args(argv) {
       const v = val();
       o.year = v === 'all' ? 'all' : Number(v);
       if (o.year !== 'all' && !(o.year > 2000 && o.year < 3000)) fail('--year must be a year like 2026, or all');
-    } else if (a.startsWith('--port')) o.port = Number(val());
+    } else if (a.startsWith('--port')) {
+      o.port = Number(val());
+      if (!Number.isInteger(o.port) || o.port < 0 || o.port > 65535) fail('--port must be 0-65535');
+    }
     else fail(`unknown option ${a} (try --help)`);
   }
   if (o.only) for (const id of o.only) if (!AGENTS[id]) fail(`unknown agent "${id}": use ${Object.keys(AGENTS).join(', ')}`);
@@ -82,37 +85,21 @@ if (!Object.keys(stats.files).length) {
 say(`\n  ${Math.round(stats.hours)} hrs · ${stats.sessions} sessions · you're a ${stats.type.name}\n`);
 
 // ---- local page --------------------------------------------------------------
-const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const body = JSON.stringify(stats);
-
-const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (path === '/stats.json') {
-    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    return res.end(body);
-  }
-  const file = normalize(join(WEB, path === '/' ? 'index.html' : path));
-  if (!file.startsWith(WEB + sep)) {
-    res.writeHead(403);
-    return res.end();
-  }
-  try {
-    const data = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-    res.end(data);
-  } catch {
-    res.writeHead(404);
-    res.end('not found');
-  }
-});
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'out');
+if (!existsSync(join(OUT, 'index.html'))) {
+  fail('the web page is not built. Run "npm run build" first (published packages include it).');
+}
+const server = createApp({ root: OUT, stats, headers: await loadHeaders(OUT) });
 
 server.listen(opts.port, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${server.address().port}/`;
+  const { port } = server.address();
+  server.setPort(port);
+  const url = `http://127.0.0.1:${port}/`;
   say(`  Your cards: ${url}`);
   say('  Press Ctrl+C to stop.\n');
   if (opts.open) openBrowser(url);
 });
+server.on('error', (e) => fail(e.code === 'EADDRINUSE' ? `port ${opts.port} is in use` : e.message));
 
 function openBrowser(url) {
   const [cmd, argv] =

@@ -1,5 +1,9 @@
 node_modules/
+.next/
+out/
+next-env.d.ts
 *.log
 .DS_Store
+.env*
 # stats you generate from your own logs
 agentmaxxing-stats.json

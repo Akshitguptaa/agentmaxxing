@@ -58,11 +58,11 @@ code, kbd { font-family: var(--mono); }
 .friend { margin-top: 8px; }
 .friend p { background: var(--orange); color: var(--ink); border-radius: 14px; padding: 14px 18px; font-size: 17px; }
 
-#progress { padding-bottom: 48px; display: flex; flex-direction: column; gap: 12px; }
+.progress { padding-bottom: 48px; display: flex; flex-direction: column; gap: 12px; }
 .bar { height: 10px; background: var(--ink3); border-radius: 99px; overflow: hidden; }
-#progress-bar { height: 100%; width: 0; background: var(--lime); transition: width 0.2s; }
+.bar > div { height: 100%; width: 0; background: var(--lime); transition: width 0.2s; }
 
-#results { padding-top: 24px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 20px; }
+.results { padding-top: 24px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 20px; }
 .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
 .results-head > div:first-child { display: flex; flex-direction: column; gap: 8px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -71,7 +71,7 @@ code, kbd { font-family: var(--mono); }
 .toast { min-height: 1.5em; color: var(--lime); font-size: 15px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 20px; }
-.card { display: flex; flex-direction: column; gap: 10px; }
+.card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .card canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; display: block; background: var(--ink3); box-shadow: 0 0 0 1px var(--line); }
 .card .row { display: flex; gap: 8px; }
 .card .btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
@@ -86,3 +86,5 @@ code, kbd { font-family: var(--mono); }
 .privacy dd { margin: 0; font-size: 15px; }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; padding-bottom: 40px; border-top: 1px solid #2a2a27; color: var(--grey); font-size: 14px; }
+.error { color: var(--orange); font-size: 15px; }
+.results h1 { font: 700 clamp(36px, 5vw, 56px)/1 var(--sans); letter-spacing: -0.03em; }

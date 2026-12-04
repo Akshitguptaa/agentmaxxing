@@ -8,11 +8,15 @@
   },
   "files": [
     "bin",
-    "web"
+    "lib",
+    "out"
   ],
   "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/postbuild.mjs",
     "start": "node bin/agentmaxxing.js",
-    "test": "node --test"
+    "test": "node --test",
+    "prepublishOnly": "npm test && npm run build"
   },
   "engines": {
     "node": ">=18"
@@ -28,5 +32,10 @@
   ],
   "license": "MIT",
   "homepage": "https://agentmaxxing.in",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }
