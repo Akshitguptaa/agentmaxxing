@@ -32,7 +32,7 @@ export async function handle(request, deps) {
       if (request.method !== 'GET') return json(405, { error: 'method not allowed' });
       const by = BOARDS[url.searchParams.get('by')] ? url.searchParams.get('by') : 'hours';
       const year = Number(url.searchParams.get('year')) || new Date().getUTCFullYear();
-      return cached(deps, `${SITE}/api/leaderboard?by=${by}&year=${year}`, 60, async () => {
+      return cached(deps, leaderboardKey(by, year), 60, async () => {
         await deps.store.init();
         const rows = await deps.store.top(by, year, TOP);
         return json(200, { by, year, rows: rows.map((r, i) => ({ rank: i + 1, ...r })) }, { 'cache-control': 'public, max-age=60' });
@@ -44,7 +44,7 @@ export async function handle(request, deps) {
       if (request.method !== 'GET') return json(405, { error: 'method not allowed' });
       const login = profile[1];
       if (!LOGIN_RE.test(login)) return json(404, { error: 'no such profile' });
-      return cached(deps, `${SITE}/api/u/${login.toLowerCase()}`, 30, async () => {
+      return cached(deps, profileKey(login), 30, async () => {
         await deps.store.init();
         const e = await deps.store.get(login.toLowerCase());
         if (!e) return json(404, { error: 'no such profile' }, { 'cache-control': 'public, max-age=30' });
@@ -62,8 +62,9 @@ export async function handle(request, deps) {
 
       await deps.store.init();
       if (request.method === 'DELETE') {
+        const gone = await deps.store.byId(who.id);
         await deps.store.remove(who.id);
-        await forget(deps, who.login);
+        await forget(deps, who.login, [gone && gone.year]);
         return json(200, { removed: true });
       }
 
@@ -90,7 +91,7 @@ export async function handle(request, deps) {
       // `share` never takes you off the board; only unpublish does.
       const listed = body.listed === true || !!(prev && prev.listed);
       await deps.store.put({ id: who.id, login: who.login, year: s.year, listed, row: rowOf(who.login, s), stats: s, updatedAt: now });
-      await forget(deps, who.login);
+      await forget(deps, who.login, [s.year, prev && prev.year]);
       const rank = listed ? await deps.store.rank('hours', s.year, s.hours) : null;
       return json(200, { login: who.login, listed, rank, url: profileUrl(SITE, who.login) });
     }
@@ -142,21 +143,36 @@ async function readLimited(request, max) {
 }
 
 // A short edge cache in front of the database, per Cloudflare data center.
+// Publishing clears it (forget), so it is never stale for long. Browsers get
+// no-store: a copy kept in someone's browser can't be cleared, and Cloudflare
+// may stretch a public max-age to hours on the way out.
+const leaderboardKey = (by, year) => `${SITE}/api/leaderboard?by=${by}&year=${year}`;
+const profileKey = (login) => `${SITE}/api/u/${login.toLowerCase()}`;
+const noStore = (res) => {
+  const out = new Response(res.body, res);
+  out.headers.set('cache-control', 'no-store');
+  return out;
+};
+
 async function cached(deps, key, seconds, make) {
-  if (!deps.cache) return make();
+  if (!deps.cache) return noStore(await make());
   const hit = await deps.cache.match(key);
-  if (hit) return hit;
+  if (hit) return noStore(hit);
   const res = await make();
   if (res.status === 200 || res.status === 404) {
-    const copy = res.clone();
+    const copy = new Response(res.clone().body, res);
+    copy.headers.set('cache-control', `public, max-age=${seconds}`);
     const put = deps.cache.put(key, copy);
     if (deps.ctx && deps.ctx.waitUntil) deps.ctx.waitUntil(put);
     else await put;
   }
-  return res;
+  return noStore(res);
 }
 
-async function forget(deps, login) {
+// Clear the cached profile and every board for the years the entry touched.
+async function forget(deps, login, years) {
   if (!deps.cache) return;
-  await deps.cache.delete(`${SITE}/api/u/${login.toLowerCase()}`);
+  const keys = [profileKey(login)];
+  for (const y of new Set(years.filter(Boolean))) for (const by of Object.keys(BOARDS)) keys.push(leaderboardKey(by, y));
+  await Promise.all(keys.map((k) => deps.cache.delete(k)));
 }

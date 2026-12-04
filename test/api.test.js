@@ -9,7 +9,7 @@ const PAGE = '<html><head><title>agentmaxxing</title><meta name="description" co
 
 const USERS = { 'tok-alice-0001': { id: 1, login: 'Alice' }, 'tok-bob-000002': { id: 2, login: 'bob' }, 'tok-carol-0003': { id: 3, login: 'carol' } };
 
-function setup() {
+function setup({ cache } = {}) {
   const store = memoryStore();
   const seen = [];
   let clock = 1_000_000;
@@ -22,6 +22,7 @@ function setup() {
     assets: { fetch: async () => new Response(PAGE, { headers: { 'content-type': 'text/html' } }) },
     headers: { 'x-frame-options': 'DENY' },
     now: () => clock,
+    cache,
   };
   const call = (method, path, { token, body, type = 'application/json' } = {}) =>
     handle(
@@ -173,4 +174,42 @@ test('your real stats shape passes the publish checks', async () => {
     .replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))));
   assert.ok(s);
   assert.equal(s.type.line, '60% of your sessions started after 10 pm.');
+});
+
+// A stand-in for Cloudflare's edge cache (caches.default).
+function memoryCache() {
+  const m = new Map();
+  return {
+    m,
+    match: async (k) => (m.has(k) ? m.get(k).clone() : undefined),
+    put: async (k, r) => void m.set(k, r),
+    delete: async (k) => m.delete(k),
+  };
+}
+
+test('publishing shows up on every board at once, and browsers never keep a copy', async () => {
+  const cache = memoryCache();
+  const { call, tick } = setup({ cache });
+  // Someone looks at the empty boards first, so empty answers are cached.
+  for (const by of ['hours', 'tokens', 'cost']) {
+    const r = await call('GET', `/api/leaderboard?by=${by}&year=2026`);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    assert.deepEqual((await r.json()).rows, []);
+  }
+  assert.equal((await call('POST', '/api/entry', { token: 'tok-alice-0001', body: { stats: stats(100), listed: true } })).status, 200);
+  for (const by of ['hours', 'tokens', 'cost']) {
+    const r = await call('GET', `/api/leaderboard?by=${by}&year=2026`);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    assert.deepEqual((await r.json()).rows.map((x) => x.login), ['Alice'], `${by} board`);
+  }
+  // A cached hit is also no-store for the browser.
+  const again = await call('GET', '/api/leaderboard?by=hours&year=2026');
+  assert.equal(again.headers.get('cache-control'), 'no-store');
+  // Unpublish clears the boards too.
+  tick(60_000);
+  assert.equal((await call('DELETE', '/api/entry', { token: 'tok-alice-0001' })).status, 200);
+  for (const by of ['hours', 'tokens', 'cost']) {
+    assert.deepEqual((await (await call('GET', `/api/leaderboard?by=${by}&year=2026`)).json()).rows, [], `${by} board after unpublish`);
+  }
+  assert.equal((await call('GET', '/api/u/alice')).status, 404);
 });

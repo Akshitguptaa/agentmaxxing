@@ -32,7 +32,7 @@ export default function Leaderboard() {
     window.history.replaceState(null, '', `/leaderboard?${q}`);
     let alive = true;
     setState((s) => ({ ...s, status: 'loading' }));
-    fetch(`/api/leaderboard?${q}`, { credentials: 'omit' })
+    fetch(`/api/leaderboard?${q}`, { cache: 'no-store', credentials: 'omit' })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => alive && setState({ status: 'ok', rows: Array.isArray(d.rows) ? d.rows : [] }))
       .catch(() => alive && setState({ status: 'error', rows: [] }));

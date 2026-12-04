@@ -54,7 +54,7 @@ export default function Page() {
     const login = profileLogin();
     if (login !== null) {
       if (!login) return setMissing('that name');
-      fetch(`/api/u/${login}`, { credentials: 'omit' })
+      fetch(`/api/u/${login}`, { cache: 'no-store', credentials: 'omit' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           const s = d && decode(d.stats);
