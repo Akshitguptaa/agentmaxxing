@@ -10,7 +10,7 @@ Nothing is uploaded. There is no server, no account and no analytics.
 npx agentmaxxing
 ```
 
-Or open [maxxing.sudolife.in](https://maxxing.sudolife.in) and drop your log folder onto the page. Your browser reads it.
+Or open [agentmaxxing.in](https://agentmaxxing.in) and drop your log folder onto the page. Your browser reads it.
 
 ## The six cards
 

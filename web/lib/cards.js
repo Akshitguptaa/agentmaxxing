@@ -3,7 +3,7 @@
 
 export const W = 1200;
 export const H = 675;
-export const SITE = 'maxxing.sudolife.in';
+export const SITE = 'agentmaxxing.in';
 
 const C = { lime: '#C8F135', orange: '#FF8A3D', ink: '#0E0E10', paper: '#F2F2EE', grey: '#8A8A84', soft: '#B9B9B2', line: '#3A3A36' };
 const SANS = '"Space Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif';

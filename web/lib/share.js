@@ -5,7 +5,7 @@
 // A friend's link is untrusted input: decode() rebuilds a clean object with
 // only the fields the cards use, as numbers or short plain strings.
 
-export const SITE_URL = 'https://maxxing.sudolife.in/';
+export const SITE_URL = 'https://agentmaxxing.in/';
 
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
