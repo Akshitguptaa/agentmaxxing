@@ -1,7 +1,7 @@
 {
   "name": "agentmaxxing",
   "version": "0.2.0",
-  "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI and Copilot CLI logs on your machine. Nothing is uploaded.",
+  "description": "Your year with AI coding agents, as cards worth posting. Reads Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor logs on your machine. Nothing is uploaded unless you share.",
   "author": "Akshit Gupta (https://x.com/SudoIgis)",
   "repository": {
     "type": "git",
@@ -34,9 +34,11 @@
     "codex",
     "gemini-cli",
     "copilot",
+    "cursor",
     "ai-agents",
     "wrapped",
-    "year-in-review"
+    "year-in-review",
+    "leaderboard"
   ],
   "license": "MIT",
   "homepage": "https://agentmaxxing.in",

@@ -122,7 +122,8 @@ if (opts.json) {
   process.exit(0);
 }
 
-for (const [id, n] of Object.entries(stats.files)) say(`  ${AGENTS[id].padEnd(12)} ${id === 'cursor' ? 'found' : n + ' files'}${id === 'copilot' || id === 'cursor' ? ' (experimental)' : ''}`);
+const plural = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+for (const [id, n] of Object.entries(stats.files)) say(`  ${AGENTS[id].padEnd(12)} ${id === 'cursor' ? 'found' : plural(n, 'file')}${id === 'copilot' || id === 'cursor' ? ' (experimental)' : ''}`);
 for (const n of notes) say(`  Note: ${n}`);
 if (!Object.keys(stats.files).length) {
   say('  No agent logs found in ~/.claude, ~/.config/claude, ~/.codex, ~/.gemini, ~/.copilot, ~/.cursor or the Cursor app.\n');
