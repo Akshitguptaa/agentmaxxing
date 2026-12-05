@@ -2,6 +2,10 @@
 
 **Your 2026 with AI coding agents, as six cards worth posting.**
 
+[![The six agentmaxxing cards: total hours, maxxer type, confessions, agent split, heatmap and longest session](https://raw.githubusercontent.com/Akshitguptaa/agentmaxxing/main/docs/cards.png)](https://agentmaxxing.in)
+
+<sub>Sample cards (@example). Yours come from your own logs.</sub>
+
 Claude Code, Codex CLI, Gemini CLI, Copilot CLI and Cursor already keep logs on your laptop. agentmaxxing reads them on your machine and turns them into share cards sized for X: hours, tokens, tool calls, your maxxer type, your confessions ("fix it" ×412), and a heatmap of your year.
 
 Prompts and code never leave your computer: only the numbers on your cards are uploaded, and you're asked once first. No analytics.
